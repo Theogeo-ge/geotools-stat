@@ -9,6 +9,7 @@ book:
   date: "01/12/2026"
   chapters:
     - index.qmd
+    - presentation.qmd
     - tp1.qmd
     - exercice_vecteur.qmd
     - exercice_raster.qmd
