@@ -1,0 +1,1479 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrreprt}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{bookmark}{}{\usepackage{bookmark}}
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={geotools-stat},
+  pdfauthor={Théo Giezendanner},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{geotools-stat}
+\author{Théo Giezendanner}
+\date{2026-01-12}
+\begin{document}
+\maketitle
+
+\renewcommand*\contentsname{Table of contents}
+{
+\setcounter{tocdepth}{2}
+\tableofcontents
+}
+
+\bookmarksetup{startatroot}
+
+\chapter*{Introduction}\label{introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+
+\markboth{Introduction}{Introduction}
+
+Bienvenue sur le site du cours GEOTOOLS-STAT du certificat en géomatique
+de l'UNIGE.
+
+\bookmarksetup{startatroot}
+
+\chapter{Introduction à la géomatique sur
+R}\label{introduction-uxe0-la-guxe9omatique-sur-r}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+Le but de ce TP est de vous familiariser avec l'utilisation de R en
+géomatique. Ce TP introduit l'usage de différentes librairies R pour le
+traitement des données géo-spatiales.
+
+Nous verrons comment récupérer des données, les traiter et lancer
+différentes analyses.
+
+Nous travaillerons sur des données vectorielles avec le package sf et
+sur des données raster avec le package terra. Nous verrons qu'il est
+possible de moderniser la synthaxe R grâce aux outils du Tidyverse,
+notamment dplyr.
+
+Le TP est découpé en deux grande partie : la première sur la théorie,
+pour vous apprendre le fonctionnement des outils et une seconde avec
+divers exercices pour mettre en pratique ces même outils.
+
+L'objectif est de vous montrer des méthodes de travail simple et
+automatisable pour utiliser R et la programmation dans le travail de
+géomaticien.
+
+N'hésitez pas à poser vos questions lors du TP
+
+\section{Utilisation des données
+vectorielles}\label{utilisation-des-donnuxe9es-vectorielles}
+
+\subsection{Le package Sf}\label{le-package-sf}
+
+Le package sf pour \emph{simple feature} est la norme pour l'utilisation
+des données vectorielles dans R. S'appuyant sur des solides
+bibliothèques spatiales : GDAL, PROJ et GEOS, il permet de facilement
+charger, visualiser et travailler sur des données vectorielles. Le
+package est pleinement compatible avec la syntaxe et la grammaire du
+tidyverse, permettant une écriture moderne et aisée du code.
+
+Depuis l'environnement R, le package s'installe ainsi :
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#install.packages("sf") \# à faire une seule fois}
+
+\FunctionTok{library}\NormalTok{(sf) }\CommentTok{\# charger la librairie pour commencer le travail}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: le package 'sf' a été compilé avec la version R 4.6.1
+\end{verbatim}
+
+\begin{verbatim}
+Linking to GEOS 3.14.1, GDAL 3.12.1, PROJ 9.7.1; sf_use_s2() is TRUE
+\end{verbatim}
+
+\subsection{Le package Sitgr}\label{le-package-sitgr}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#install.packages("pak")}
+\CommentTok{\#pak::pak("Theogeo{-}ge/sitgr")}
+\FunctionTok{library}\NormalTok{(sitgr)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Importer des données
+vectorielles}\label{importer-des-donnuxe9es-vectorielles}
+
+Sf permet de charger des données vectorielles, comme objet data.frame,
+le tableau contient les géométries (geometry). Cette colonne est de la
+classe sfc (simple feature column) et chaque individu de la colonne est
+un sfg (simple feature geometry). La fonction \texttt{st\_read()} permet
+de lire les données vectorielles.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# on charge la couche arbre, avec la fonction st\_read}
+
+\NormalTok{arbre }\OtherTok{\textless{}{-}} \FunctionTok{st\_read}\NormalTok{(}\StringTok{"C:/Users/lenovo/Desktop/class1/geotools\_stat/arbre.gpkg"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Reading layer `arbre' from data source 
+  `C:\Users\lenovo\Desktop\class1\geotools_stat\arbre.gpkg' using driver `GPKG'
+Simple feature collection with 241007 features and 28 fields
+Geometry type: POINT
+Dimension:     XY
+Bounding box:  xmin: 5.959543 ymin: 46.13054 xmax: 6.309769 ymax: 46.364
+Geodetic CRS:  WGS 84
+\end{verbatim}
+
+La fonction \texttt{st\_read()} donne des informations importantes sur
+le type de géométrie.
+
+Pour compléter les informations sur la géométrie on peut utiliser la
+fonction \texttt{st\_geometry()}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{st\_geometry}\NormalTok{(arbre)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Geometry set for 241007 features 
+Geometry type: POINT
+Dimension:     XY
+Bounding box:  xmin: 5.959543 ymin: 46.13054 xmax: 6.309769 ymax: 46.364
+Geodetic CRS:  WGS 84
+First 5 geometries:
+\end{verbatim}
+
+\begin{verbatim}
+POINT (6.170572 46.20508)
+\end{verbatim}
+
+\begin{verbatim}
+POINT (6.170157 46.20477)
+\end{verbatim}
+
+\begin{verbatim}
+POINT (6.169798 46.20448)
+\end{verbatim}
+
+\begin{verbatim}
+POINT (6.161936 46.20409)
+\end{verbatim}
+
+\begin{verbatim}
+POINT (6.158458 46.18877)
+\end{verbatim}
+
+\subsection{Valider la géométrie de
+l'objet}\label{valider-la-guxe9omuxe9trie-de-lobjet}
+
+Pour terminer l'import des données vectorielles, la fonction
+\texttt{st\_is\_valid()} permet de vérifier la validité de la couche
+géographique. En utilisant \texttt{table()}, on crée un tableau comptant
+les géométries valides ou non.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{table}\NormalTok{(}\FunctionTok{st\_is\_valid}\NormalTok{(arbre)) }\CommentTok{\# TRUE si valide FALSE si non{-}valide}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+  TRUE 
+241007 
+\end{verbatim}
+
+\subsection{Consulter et modifier le système de
+coordonnée}\label{consulter-et-modifier-le-systuxe8me-de-coordonnuxe9e}
+
+La fonction \texttt{st\_crs()} permet d'afficher le système de
+coordonnées.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{st\_crs}\NormalTok{(arbre)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Coordinate Reference System:
+  User input: WGS 84 
+  wkt:
+GEOGCRS["WGS 84",
+    ENSEMBLE["World Geodetic System 1984 ensemble",
+        MEMBER["World Geodetic System 1984 (Transit)"],
+        MEMBER["World Geodetic System 1984 (G730)"],
+        MEMBER["World Geodetic System 1984 (G873)"],
+        MEMBER["World Geodetic System 1984 (G1150)"],
+        MEMBER["World Geodetic System 1984 (G1674)"],
+        MEMBER["World Geodetic System 1984 (G1762)"],
+        MEMBER["World Geodetic System 1984 (G2139)"],
+        MEMBER["World Geodetic System 1984 (G2296)"],
+        ELLIPSOID["WGS 84",6378137,298.257223563,
+            LENGTHUNIT["metre",1]],
+        ENSEMBLEACCURACY[2.0]],
+    PRIMEM["Greenwich",0,
+        ANGLEUNIT["degree",0.0174532925199433]],
+    CS[ellipsoidal,2],
+        AXIS["geodetic latitude (Lat)",north,
+            ORDER[1],
+            ANGLEUNIT["degree",0.0174532925199433]],
+        AXIS["geodetic longitude (Lon)",east,
+            ORDER[2],
+            ANGLEUNIT["degree",0.0174532925199433]],
+    USAGE[
+        SCOPE["Horizontal component of 3D system."],
+        AREA["World."],
+        BBOX[-90,-180,90,180]],
+    ID["EPSG",4326]]
+\end{verbatim}
+
+La fonction \texttt{st\_transform()} permet de changer le système de
+coordonnées, ici je crée un nouvel objet ayant le système de coordonnées
+métrique suisse EPSG 2056 (CH1903+ LV95)
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{arbre\_ch }\OtherTok{\textless{}{-}} \FunctionTok{st\_transform}\NormalTok{(arbre, }\DecValTok{2056}\NormalTok{)  }
+\end{Highlighting}
+\end{Shaded}
+
+On vérifie par la suite la transformation.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{st\_crs}\NormalTok{(arbre\_ch)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Coordinate Reference System:
+  User input: EPSG:2056 
+  wkt:
+PROJCRS["CH1903+ / LV95",
+    BASEGEOGCRS["CH1903+",
+        DATUM["CH1903+",
+            ELLIPSOID["Bessel 1841",6377397.155,299.1528128,
+                LENGTHUNIT["metre",1]]],
+        PRIMEM["Greenwich",0,
+            ANGLEUNIT["degree",0.0174532925199433]],
+        ID["EPSG",4150]],
+    CONVERSION["Swiss Oblique Mercator 1995",
+        METHOD["Hotine Oblique Mercator (variant B)",
+            ID["EPSG",9815]],
+        PARAMETER["Latitude of projection centre",46.9524055555556,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8811]],
+        PARAMETER["Longitude of projection centre",7.43958333333333,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8812]],
+        PARAMETER["Azimuth at projection centre",90,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8813]],
+        PARAMETER["Angle from Rectified to Skew Grid",90,
+            ANGLEUNIT["degree",0.0174532925199433],
+            ID["EPSG",8814]],
+        PARAMETER["Scale factor at projection centre",1,
+            SCALEUNIT["unity",1],
+            ID["EPSG",8815]],
+        PARAMETER["Easting at projection centre",2600000,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8816]],
+        PARAMETER["Northing at projection centre",1200000,
+            LENGTHUNIT["metre",1],
+            ID["EPSG",8817]]],
+    CS[Cartesian,2],
+        AXIS["(E)",east,
+            ORDER[1],
+            LENGTHUNIT["metre",1]],
+        AXIS["(N)",north,
+            ORDER[2],
+            LENGTHUNIT["metre",1]],
+    USAGE[
+        SCOPE["Cadastre, engineering survey, topographic mapping (large and medium scale)."],
+        AREA["Liechtenstein; Switzerland."],
+        BBOX[45.81,5.95,47.81,10.5]],
+    ID["EPSG",2056]]
+\end{verbatim}
+
+\subsection{Sélection et jointure
+attributaire}\label{suxe9lection-et-jointure-attributaire}
+
+Il est possible de sélectionner des attributs d'un objet Sf. Dans un
+premier temps, affichons les attributs de notre objet
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{colnames}\NormalTok{(arbre)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+ [1] "OBJECTID"                "NOM_COMPLET"            
+ [3] "REMARQUABLE"             "SITUATION"              
+ [5] "TYPE_PLANTATION"         "NOMBRE_TRONCS"          
+ [7] "DIAMETRE_1M"             "CIRCONFERENCE_1M"       
+ [9] "HAUTEUR_TRONC"           "HAUTEUR_TOTALE"         
+[11] "DIAMETRE_COURONNE"       "FORME"                  
+[13] "STADE_DEVELOPPEMENT"     "VITALITE"               
+[15] "CONDUITE"                "TYPE_SOL"               
+[17] "TYPE_SURFACE"            "ESPERANCE_VIE"          
+[19] "DATE_PLANTATION"         "DATE_PLANTATION_ESTIMEE"
+[21] "DATE_OBSERVATION"        "ID_ACTEUR"              
+[23] "CLASSE"                  "RAYON_COURONNE"         
+[25] "SOUCHE"                  "STATUT"                 
+[27] "ID_ARBRE"                "NO_INVENTAIRE"          
+[29] "geom"                   
+\end{verbatim}
+
+Créeons un nouvel objet avec uniquement les noms des arbres.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{arbre\_nom }\OtherTok{\textless{}{-}}\NormalTok{ arbre\_ch[,}\StringTok{"NOM\_COMPLET"}\NormalTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+Maintenant on sélectionne uniquement une espèce d'arbre
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{acacia }\OtherTok{\textless{}{-}}\NormalTok{ arbre\_ch[arbre\_ch}\SpecialCharTok{$}\NormalTok{NOM\_COMPLET }\SpecialCharTok{==} \StringTok{"Acacia"}\NormalTok{,]}
+
+\CommentTok{\# en dplyr }
+
+\FunctionTok{library}\NormalTok{(dplyr)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+Attachement du package : 'dplyr'
+\end{verbatim}
+
+\begin{verbatim}
+Les objets suivants sont masqués depuis 'package:stats':
+
+    filter, lag
+\end{verbatim}
+
+\begin{verbatim}
+Les objets suivants sont masqués depuis 'package:base':
+
+    intersect, setdiff, setequal, union
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{acacia\_tidy }\OtherTok{\textless{}{-}} \FunctionTok{filter}\NormalTok{(arbre\_ch, NOM\_COMPLET }\SpecialCharTok{==} \StringTok{"Acacia"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Il est aussi possible de joindre des données issues d'un fichier
+tabulaire
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{acacia\_csv }\OtherTok{\textless{}{-}} \FunctionTok{read.csv2}\NormalTok{(}\StringTok{"C:/Users/lenovo/Desktop/class1/acacia\_etat.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Regardons si des attributs sont partagés
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{names}\NormalTok{(acacia)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+ [1] "OBJECTID"                "NOM_COMPLET"            
+ [3] "REMARQUABLE"             "SITUATION"              
+ [5] "TYPE_PLANTATION"         "NOMBRE_TRONCS"          
+ [7] "DIAMETRE_1M"             "CIRCONFERENCE_1M"       
+ [9] "HAUTEUR_TRONC"           "HAUTEUR_TOTALE"         
+[11] "DIAMETRE_COURONNE"       "FORME"                  
+[13] "STADE_DEVELOPPEMENT"     "VITALITE"               
+[15] "CONDUITE"                "TYPE_SOL"               
+[17] "TYPE_SURFACE"            "ESPERANCE_VIE"          
+[19] "DATE_PLANTATION"         "DATE_PLANTATION_ESTIMEE"
+[21] "DATE_OBSERVATION"        "ID_ACTEUR"              
+[23] "CLASSE"                  "RAYON_COURONNE"         
+[25] "SOUCHE"                  "STATUT"                 
+[27] "ID_ARBRE"                "NO_INVENTAIRE"          
+[29] "geom"                   
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{names}\NormalTok{(acacia\_csv)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] "ID_ARBRE" "ETAT"    
+\end{verbatim}
+
+L'attribut ID\_ARBRE est donc partagé
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# jointure }
+\NormalTok{acacia\_joint }\OtherTok{\textless{}{-}} \FunctionTok{merge}\NormalTok{(acacia, acacia\_csv, }\AttributeTok{by =} \StringTok{"ID\_ARBRE"}\NormalTok{, }\AttributeTok{all.x =} \ConstantTok{TRUE}\NormalTok{)}
+
+\CommentTok{\# vérification }
+
+\FunctionTok{head}\NormalTok{(acacia\_joint, }\DecValTok{5}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Simple feature collection with 5 features and 29 fields
+Geometry type: POINT
+Dimension:     XY
+Bounding box:  xmin: 2487252 ymin: 1117448 xmax: 2498265 ymax: 1118203
+Projected CRS: CH1903+ / LV95
+  ID_ARBRE OBJECTID NOM_COMPLET REMARQUABLE     SITUATION
+1    88252    59071      Acacia        <NA>          <NA>
+2   261717   157807      Acacia        <NA> Bords de voie
+3   261718   157928      Acacia        <NA> Bords de voie
+4   261719   158154      Acacia        <NA> Bords de voie
+5   261720   156034      Acacia        <NA> Bords de voie
+         TYPE_PLANTATION NOMBRE_TRONCS DIAMETRE_1M CIRCONFERENCE_1M
+1                   <NA>          <NA>          NA               NA
+2 Groupe (massif ouvert)             1          55              173
+3 Groupe (massif ouvert)             1          52              163
+4 Groupe (massif ouvert)             2          44              138
+5 Groupe (massif ouvert)             1          58              182
+  HAUTEUR_TRONC HAUTEUR_TOTALE DIAMETRE_COURONNE  FORME STADE_DEVELOPPEMENT
+1            NA             NA                NA   <NA>                <NA>
+2             2             24                11   Tige              Adulte
+3             6             24                11   Tige              Adulte
+4            NA             24                10 Touffe              Adulte
+5             6             24                13   Tige              Adulte
+  VITALITE CONDUITE      TYPE_SOL TYPE_SURFACE ESPERANCE_VIE DATE_PLANTATION
+1     <NA>     <NA>          <NA>         <NA>            NA              NA
+2      Bon    Libre Terre-Pierres  Gazon/herbe          2025              NA
+3      Bon    Libre Terre-Pierres  Gazon/herbe          2025              NA
+4      Bon    Libre Terre-Pierres  Gazon/herbe          2025              NA
+5      Bon    Libre Terre-Pierres  Gazon/herbe          2025              NA
+  DATE_PLANTATION_ESTIMEE DATE_OBSERVATION                 ID_ACTEUR   CLASSE
+1                      NA     2.028672e+11 Commission de dendrologie Feuillus
+2                      NA     1.294358e+12                  MALFROID Feuillus
+3                      NA     1.294358e+12                  MALFROID Feuillus
+4                      NA     1.294358e+12                  MALFROID Feuillus
+5                      NA     1.294358e+12                  MALFROID Feuillus
+  RAYON_COURONNE SOUCHE     STATUT NO_INVENTAIRE      ETAT
+1             NA    Non Historique          <NA> EXCELLENT
+2            5.5    Non     Relevé   SMRC_261717       BON
+3            5.5    Non     Relevé   SMRC_261718       BON
+4            5.0    Non     Relevé   SMRC_261719 EXCELLENT
+5            6.5    Non     Relevé   SMRC_261720 EXCELLENT
+                     geom
+1 POINT (2498265 1118203)
+2 POINT (2487255 1117448)
+3 POINT (2487252 1117450)
+4 POINT (2487255 1117460)
+5 POINT (2487252 1117462)
+\end{verbatim}
+
+\subsection{Sélection et jointure
+spatiale}\label{suxe9lection-et-jointure-spatiale}
+
+La fonction \texttt{st\_filter()} réalise des sélections spatiales, il
+est possible de choisir le critère de sélection avec l'argument
+\texttt{.predicate} on retrouve plusieurs critères, illustré dans la
+figure ci-dessous (r.geocompx.org/spatial-operations)
+
+\pandocbounded{\includegraphics[keepaspectratio]{images/clipboard-977125468.png}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(dplyr)}
+
+\CommentTok{\# charger les communes }
+\NormalTok{commune }\OtherTok{\textless{}{-}} \FunctionTok{st\_read}\NormalTok{(}\StringTok{"C:/Users/lenovo/Desktop/SDV/input/CAD\_COMMUNE.shp"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Reading layer `CAD_COMMUNE' from data source 
+  `C:\Users\lenovo\Desktop\SDV\input\CAD_COMMUNE.shp' using driver `ESRI Shapefile'
+Simple feature collection with 48 features and 8 fields
+Geometry type: MULTIPOLYGON
+Dimension:     XY
+Bounding box:  xmin: 2485410 ymin: 1109645 xmax: 2512974 ymax: 1135578
+Projected CRS: CH1903+ / LV95
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# sélectionner Satigny }
+\NormalTok{satigny }\OtherTok{\textless{}{-}}\NormalTok{ commune }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(COMMUNE }\SpecialCharTok{==} \StringTok{"Satigny"}\NormalTok{)}
+
+\CommentTok{\# sélectionner les acacias dans Satigny}
+
+\NormalTok{acacia\_satigny }\OtherTok{\textless{}{-}}\NormalTok{ acacia }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{st\_filter}\NormalTok{(satigny, }\AttributeTok{.predicate =}\NormalTok{ st\_within)}
+\end{Highlighting}
+\end{Shaded}
+
+Réalisons une carte interactive rapide pour voir les acacias situés dans
+la commune de Satigny. Nous reviendrons plus en détails dans la partie
+Visualisation et cartographie sur la création des cartes
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(mapsf)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: le package 'mapsf' a été compilé avec la version R 4.6.1
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{mf\_map}\NormalTok{(satigny, }\AttributeTok{col =} \StringTok{"wheat"}\NormalTok{)}
+\FunctionTok{mf\_map}\NormalTok{(acacia\_satigny, }\AttributeTok{col =} \StringTok{"tomato4"}\NormalTok{, }\AttributeTok{add =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-18-1.pdf}}
+
+La fonction \texttt{st\_join()} réalise une jointure spatiale, elle
+ajoute des informations basé sur la position géométrique de notre objet.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{acacia\_commune }\OtherTok{\textless{}{-}}\NormalTok{ acacia }\SpecialCharTok{\%\textgreater{}\%} 
+  \FunctionTok{st\_join}\NormalTok{(commune)}
+
+\FunctionTok{table}\NormalTok{(acacia\_commune}\SpecialCharTok{$}\NormalTok{COMMUNE)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+             Bellevue              Dardagny Genève-Petit-Saconnex 
+                    6                     7                     1 
+       Grand-Saconnex                Meyrin                Russin 
+                    3                     6                     4 
+              Satigny 
+                    4 
+\end{verbatim}
+
+\subsection{Géo-traitements}\label{guxe9o-traitements}
+
+Cette section présente divers géo-traitements réalisable avec le package
+Sf
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Famille
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fonction
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Action
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Exemple
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Créer des zones & \texttt{st\_buffer()} & Crée une zone à une distance
+donnée autour d'un objet & Zone de 10 m autour des acacias \\
+Créer des zones & \texttt{st\_centroid()} & Calcule le point central
+d'un polygone & Centre de chaque commune \\
+Créer des zones & \texttt{st\_point\_on\_surface()} & Place un point
+garanti à l'intérieur du polygone & Étiquette d'une commune de forme
+irrégulière \\
+Combiner & \texttt{st\_union()} & Fusionne plusieurs géométries en une
+seule & Contour du canton à partir des communes \\
+Combiner & \texttt{st\_intersection()} & Découpe une couche par une
+autre & Partie des routes située dans Satigny \\
+Combiner & \texttt{st\_difference()} & Retire une zone d'une autre &
+Commune sans les zones bâties \\
+Sélectionner & \texttt{st\_filter()} & Garde les objets selon leur
+position & Acacias situés dans Satigny \\
+Relier & \texttt{st\_join()} & Ajoute les attributs d'une autre couche
+selon la position & Nom de la commune de chaque arbre \\
+Agréger & \texttt{group\_by()} + \texttt{summarise()} & Fusionne les
+géométries par groupe & Communes regroupées par district \\
+Mesurer & \texttt{st\_area()} & Calcule la surface & Surface de chaque
+commune \\
+Mesurer & \texttt{st\_length()} & Calcule la longueur & Longueur des
+routes \\
+Mesurer & \texttt{st\_distance()} & Calcule la distance entre objets &
+Distance entre deux arbres \\
+Mesurer & \texttt{st\_nearest\_feature()} & Trouve l'objet le plus
+proche & Route la plus proche de chaque acacia \\
+Réparer & \texttt{st\_transform()} & Change le système de coordonnées &
+Passer de WGS84 (4326) à MN95 (2056) \\
+Préparer & \texttt{st\_make\_valid()} & Répare les géométries invalides
+& Nettoyer une couche importée \\
+Préparer & \texttt{st\_make\_grid()} & Crée une grille régulière &
+Carrés de 500 m pour une carte de densité \\
+\end{longtable}
+}
+
+Principaux géo-traitements
+
+\subsection{Visualisation et
+cartographie}\label{visualisation-et-cartographie}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\caption{Principales fonctions de visualisation et de
+cartographie}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Famille
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fonction
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Action
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Exemple
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Famille
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fonction
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Action
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Exemple
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Aperçu rapide & \texttt{plot()} & Affiche rapidement une couche, sans
+mise en forme & Vérifier qu'une couche s'est bien importée \\
+Aperçu rapide & \texttt{plot(st\_geometry())} & Affiche seulement les
+contours, sans les attributs & Voir la forme des communes \\
+Carte avec tmap & \texttt{tm\_shape()} & Indique la couche à
+cartographier (toujours en premier) & \texttt{tm\_shape(communes)} \\
+Carte avec tmap & \texttt{tm\_polygons()} & Dessine des polygones,
+colorés ou non selon une variable & Communes colorées selon le nombre
+d'acacias \\
+Carte avec tmap & \texttt{tm\_dots()} & Dessine des points & Position
+des acacias \\
+Carte avec tmap & \texttt{tm\_symbols()} & Symboles proportionnels &
+Cercles selon le diamètre des troncs \\
+Habillage & \texttt{tm\_title()}, \texttt{tm\_scalebar()},
+\texttt{tm\_compass()} & Ajoute le titre, la barre d'échelle et la
+flèche du nord & Finaliser une carte pour un rapport \\
+Habillage & \texttt{tm\_credits()} & Ajoute la source des données & «
+Source : SITG, 2026 » \\
+Carte avec ggplot2 & \texttt{geom\_sf()} & Dessine une couche
+\texttt{sf} dans un graphique ggplot & Même carte, avec la grammaire
+ggplot \\
+Carte interactive & \texttt{tmap\_mode("view")} & Passe toutes les
+cartes tmap en mode interactif & Même code, carte zoomable \\
+Carte interactive & \texttt{mapview()} & Ouvre directement une carte
+interactive avec fond de carte & Explorer les arbres en zoomant \\
+Export & \texttt{tmap\_save()}, \texttt{ggsave()} & Enregistre la carte
+en image (PNG, PDF\ldots) ou en page HTML & Carte à insérer dans un
+rapport \\
+\end{longtable}
+
+\section{Utilisation des données
+raster}\label{utilisation-des-donnuxe9es-raster}
+
+Ce chapitre présente l'utilisation du package \texttt{terra()},
+spécialisé dans les opérations sur raster.
+
+\subsection{\texorpdfstring{Tableau des fonctions de base de
+\texttt{terra()}}{Tableau des fonctions de base de terra()}}\label{tableau-des-fonctions-de-base-de-terra}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Étape
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fonction
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Action
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Exemple
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Ouvrir / sauver & \texttt{rast()} & Lire un raster (GeoTIFF\ldots) &
+\texttt{mnt\ \textless{}-\ rast("data/mnt.tif")} \\
+Ouvrir / sauver & \texttt{vect()} & Lire un vecteur, ou convertir un
+objet \texttt{sf} &
+\texttt{commune\ \textless{}-\ vect("data/commune.gpkg")} \\
+Ouvrir / sauver & \texttt{writeRaster()} & Enregistrer un raster &
+\texttt{writeRaster(pente,\ "pente.tif")} \\
+Inspecter & \texttt{crs()} & Système de coordonnées &
+\texttt{crs(mnt,\ describe\ =\ TRUE)} \\
+Inspecter & \texttt{ext()} & Emprise (xmin, xmax, ymin, ymax) &
+\texttt{ext(mnt)} \\
+Inspecter & \texttt{res()} & Taille des cellules & \texttt{res(mnt)} \\
+Inspecter & \texttt{nlyr()}, \texttt{names()} & Nombre et noms des
+couches & \texttt{names(mnt)} \\
+Inspecter & \texttt{plot()} & Carte rapide &
+\texttt{plot(mnt);\ plot(commune,\ add\ =\ TRUE)} \\
+Inspecter & \texttt{global()} & Statistiques sur tout le raster &
+\texttt{global(mnt,\ "mean",\ na.rm\ =\ TRUE)} \\
+Inspecter & \texttt{hist()} & Distribution des valeurs &
+\texttt{hist(mnt)} \\
+Préparer & \texttt{project()} & Reprojeter &
+\texttt{commune\ \textless{}-\ project(commune,\ "EPSG:2056")} \\
+Préparer & \texttt{crop()} & Découper sur l'emprise &
+\texttt{mnt\_c\ \textless{}-\ crop(mnt,\ commune)} \\
+Préparer & \texttt{mask()} & Masquer hors du polygone &
+\texttt{mnt\_m\ \textless{}-\ mask(mnt\_c,\ commune)} \\
+Préparer & \texttt{aggregate()} & Réduire la résolution &
+\texttt{mnt\_100\ \textless{}-\ aggregate(mnt,\ fact\ =\ 4)} \\
+Préparer & \texttt{resample()} & Aligner sur la grille d'un autre raster
+& \texttt{r2\ \textless{}-\ resample(r2,\ mnt)} \\
+Calculer & Algèbre \texttt{+\ -\ *\ /\ \textgreater{}} & Calcul cellule
+par cellule & \texttt{haut\ \textless{}-\ mnt\ \textgreater{}\ 1000} \\
+Calculer & \texttt{classify()} & Reclasser en catégories &
+\texttt{classify(mnt,\ c(0,\ 500,\ 1000,\ 2000,\ 5000))} \\
+Calculer & \texttt{terrain()} & Pente, exposition\ldots{} &
+\texttt{pente\ \textless{}-\ terrain(mnt,\ "slope")} \\
+Calculer & \texttt{shade()} & Ombrage (hillshade) &
+\texttt{shade(pente\_rad,\ aspect\_rad)} \\
+Raster ↔ vecteur & \texttt{extract()} & Valeurs du raster sous des
+points/polygones & \texttt{extract(mnt,\ points)} \\
+Raster ↔ vecteur & \texttt{zonal()} & Statistiques par zone &
+\texttt{zonal(mnt,\ zones,\ fun\ =\ "mean")} \\
+Raster ↔ vecteur & \texttt{rasterize()} & Vecteur → raster &
+\texttt{rasterize(commune,\ mnt)} \\
+\end{longtable}
+}
+
+\subsection{Importer des données
+raster}\label{importer-des-donnuxe9es-raster}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(terra)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: le package 'terra' a été compilé avec la version R 4.6.1
+\end{verbatim}
+
+\begin{verbatim}
+terra 1.9.50
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{permeabilite }\OtherTok{\textless{}{-}} \FunctionTok{rast}\NormalTok{(}\StringTok{"C:/Users/lenovo/Desktop/class1/geotools\_stat/SIPV\_MN\_PERMEABILITE.tif"}\NormalTok{)}
+
+\FunctionTok{plot}\NormalTok{(permeabilite, }\AttributeTok{main =} \StringTok{"Perméabilité du Canton de Genève"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-20-1.pdf}}
+
+\subsection{Afficher les détails et statistique du
+raster}\label{afficher-les-duxe9tails-et-statistique-du-raster}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# système de coordonnées (describe = TRUE donne une version lisible)}
+\FunctionTok{crs}\NormalTok{(permeabilite, }\AttributeTok{describe =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+            name authority code                       area
+1 CH1903+ / LV95      EPSG 2056 Liechtenstein; Switzerland
+                     extent
+1 5.95, 10.50, 45.81, 47.81
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# emprise : xmin, xmax, ymin, ymax}
+\FunctionTok{ext}\NormalTok{(permeabilite)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+SpatExtent : 2484760.2146875099, 2513635.2146875099, 1108994.83718754, 1136244.83718754 (xmin, xmax, ymin, ymax)
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# taille d\textquotesingle{}une cellule (en unités du SCR, en mètres pour l\textquotesingle{}EPSG:2056)}
+\FunctionTok{res}\NormalTok{(permeabilite)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 5 5
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# nombre de couches et leurs noms}
+\FunctionTok{nlyr}\NormalTok{(permeabilite)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 1
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{names}\NormalTok{(permeabilite)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] "SIPV_MN_PERMEABILITE"
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# statistiques sur l\textquotesingle{}ensemble du raster}
+\FunctionTok{global}\NormalTok{(permeabilite, }\FunctionTok{c}\NormalTok{(}\StringTok{"min"}\NormalTok{, }\StringTok{"max"}\NormalTok{, }\StringTok{"mean"}\NormalTok{, }\StringTok{"sd"}\NormalTok{), }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+                     min max      mean        sd
+SIPV_MN_PERMEABILITE   0   1 0.8310334 0.2187037
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# distribution des valeurs}
+\FunctionTok{hist}\NormalTok{(permeabilite, }\AttributeTok{main =} \StringTok{"Distribution de la perméabilité"}\NormalTok{, }\AttributeTok{xlab =} \StringTok{"Perméabilité"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: [hist] a sample of 3% of the cells was used (of which 58% was NA)
+\end{verbatim}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-26-1.pdf}}
+
+\subsection{Préparer des données raster :
+clip}\label{pruxe9parer-des-donnuxe9es-raster-clip}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# on charge les commmunes genevoises puis on récupère Satigny}
+
+\FunctionTok{library}\NormalTok{(sf)}
+\FunctionTok{library}\NormalTok{(terra)}
+\FunctionTok{library}\NormalTok{(dplyr)}
+\NormalTok{commune }\OtherTok{\textless{}{-}} \FunctionTok{st\_read}\NormalTok{(}\StringTok{"C:/Users/lenovo/Desktop/class1/geotools\_stat/CAD\_COMMUNE.shp"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Reading layer `CAD_COMMUNE' from data source 
+  `C:\Users\lenovo\Desktop\class1\geotools_stat\CAD_COMMUNE.shp' 
+  using driver `ESRI Shapefile'
+Simple feature collection with 48 features and 8 fields
+Geometry type: MULTIPOLYGON
+Dimension:     XY
+Bounding box:  xmin: 2485410 ymin: 1109645 xmax: 2512974 ymax: 1135578
+Projected CRS: CH1903+ / LV95
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{satigny }\OtherTok{\textless{}{-}}\NormalTok{ commune }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(COMMUNE }\SpecialCharTok{==} \StringTok{"Satigny"}\NormalTok{)}
+
+\CommentTok{\# découper le raster à l\textquotesingle{}emprise du polygone}
+
+\CommentTok{\# crop() : découpage selon le rectangle qui englobe la commune}
+
+\NormalTok{perm\_crop }\OtherTok{\textless{}{-}} \FunctionTok{crop}\NormalTok{(permeabilite,satigny)}
+
+\FunctionTok{plot}\NormalTok{(perm\_crop, }\AttributeTok{main =} \StringTok{"Après crop()"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-27-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# mask() : met a NA tout ce qui hors du polygone }
+
+\NormalTok{perm\_mask }\OtherTok{\textless{}{-}} \FunctionTok{mask}\NormalTok{(perm\_crop, satigny)}
+
+\FunctionTok{plot}\NormalTok{(perm\_mask, }\AttributeTok{main =}\StringTok{"Après mask()"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-28-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# il est possible de faire la découpe en une seule ligne}
+
+\NormalTok{meyrin }\OtherTok{\textless{}{-}}\NormalTok{ commune }\SpecialCharTok{\%\textgreater{}\%} \FunctionTok{filter}\NormalTok{(COMMUNE }\SpecialCharTok{==} \StringTok{"Meyrin"}\NormalTok{)}
+
+\NormalTok{perm\_decoupe }\OtherTok{\textless{}{-}} \FunctionTok{crop}\NormalTok{(permeabilite, meyrin, }\AttributeTok{mask =} \ConstantTok{TRUE}\NormalTok{)}
+
+\FunctionTok{plot}\NormalTok{(perm\_decoupe, }\AttributeTok{main =} \StringTok{"Clipper en une ligne"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-29-1.pdf}}
+
+\subsection{Aggrégation d'un raster}\label{aggruxe9gation-dun-raster}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# aggregate() : cellules 4 fois plus grosses(moyenne des valeurs regroupées)}
+
+\NormalTok{perm\_agg }\OtherTok{\textless{}{-}} \FunctionTok{aggregate}\NormalTok{(perm\_decoupe, }\AttributeTok{fact =} \DecValTok{10}\NormalTok{, }\AttributeTok{fun =} \StringTok{"mean"}\NormalTok{)}
+
+\FunctionTok{plot}\NormalTok{(perm\_agg, }\AttributeTok{main =} \StringTok{"Aggrégation du raster"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-30-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{res}\NormalTok{(perm\_agg)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 50 50
+\end{verbatim}
+
+\subsection{Merge de tuiles depuis un
+CSV}\label{merge-de-tuiles-depuis-un-csv}
+
+Les données altimétriques de Swisstopo sont disponibles dans le produit
+Swissalti3D, en sélectionnant une zone d'étude, le navigateur Swisstopo
+fournit un classeur avec l'ensemble des tuiles. Sur R il est possible
+d'aggréger ce fiche en une tuile unique.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# lire le classeur Swisstopo}
+
+\NormalTok{liens }\OtherTok{\textless{}{-}} \FunctionTok{readLines}\NormalTok{(}\StringTok{"C:/Users/lenovo/Desktop/class1/geotools\_stat/swisstopo.csv"}\NormalTok{, }\AttributeTok{warn =} \ConstantTok{FALSE}\NormalTok{)}
+\FunctionTok{head}\NormalTok{(liens) }
+\FunctionTok{length}\NormalTok{(liens)}
+
+\FunctionTok{dir.create}\NormalTok{(}\StringTok{"mnt\_tuile"}\NormalTok{, }\AttributeTok{showWarnings =} \ConstantTok{FALSE}\NormalTok{)}
+\NormalTok{fichiers }\OtherTok{\textless{}{-}} \FunctionTok{file.path}\NormalTok{(}\StringTok{"mnt\_tuile"}\NormalTok{, }\FunctionTok{basename}\NormalTok{(liens))}
+
+\ControlFlowTok{for}\NormalTok{ (i }\ControlFlowTok{in} \FunctionTok{seq\_along}\NormalTok{(liens)) \{}
+  \FunctionTok{download.file}\NormalTok{(liens[i], fichiers[i], }\AttributeTok{mode =} \StringTok{"wb"}\NormalTok{, }\AttributeTok{quiet =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{\}}
+
+\CommentTok{\# assembler les tuiles en un seul MNT}
+\NormalTok{mnt }\OtherTok{\textless{}{-}} \FunctionTok{merge}\NormalTok{(}\FunctionTok{sprc}\NormalTok{(fichiers))}
+
+\CommentTok{\# exporter le raster MNT}
+\FunctionTok{writeRaster}\NormalTok{(mnt, }\StringTok{"C:/Users/lenovo/Desktop/class1/geotools\_stat/mnt.tif"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{mnt }\OtherTok{\textless{}{-}} \FunctionTok{rast}\NormalTok{(}\StringTok{"C:/Users/lenovo/Desktop/class1/geotools\_stat/mnt.tif"}\NormalTok{)}
+
+\FunctionTok{plot}\NormalTok{(mnt)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-32-1.pdf}}
+
+\subsection{Algèbre spatiale : local, focal, global et
+zonal}\label{alguxe8bre-spatiale-local-focal-global-et-zonal}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# opération local : cellule par cellule}
+
+\NormalTok{mnt\_haut }\OtherTok{\textless{}{-}}\NormalTok{ mnt}
+\NormalTok{mnt\_haut[mnt\_haut }\SpecialCharTok{\textless{}} \DecValTok{1000}\NormalTok{] }\OtherTok{\textless{}{-}} \ConstantTok{NA} \CommentTok{\# on garde ce qui dépasse 1000 mètres}
+
+\FunctionTok{plot}\NormalTok{(mnt\_haut)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-33-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# calcul simple sur chaque cellule}
+
+\NormalTok{mnt\_km }\OtherTok{\textless{}{-}}\NormalTok{ mnt }\SpecialCharTok{/} \DecValTok{1000} \CommentTok{\# altitude en km}
+
+\NormalTok{mediane }\OtherTok{\textless{}{-}} \FunctionTok{median}\NormalTok{(}\FunctionTok{values}\NormalTok{(mnt), }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+
+\NormalTok{mnt\_centre }\OtherTok{\textless{}{-}}\NormalTok{ mnt }\SpecialCharTok{{-}}\NormalTok{ mediane }\CommentTok{\# écart à la médiane}
+
+\CommentTok{\# table de reclassification }
+
+\NormalTok{reclassif }\OtherTok{\textless{}{-}} \FunctionTok{matrix}\NormalTok{(}\FunctionTok{c}\NormalTok{(   }\DecValTok{0}\NormalTok{,  }\DecValTok{1000}\NormalTok{, }\DecValTok{1}\NormalTok{,}
+                       \DecValTok{1000}\NormalTok{, }\DecValTok{2000}\NormalTok{, }\DecValTok{2}\NormalTok{,}
+                      \DecValTok{2000}\NormalTok{, }\DecValTok{4000}\NormalTok{, }\DecValTok{3}\NormalTok{),}
+                    \AttributeTok{ncol =} \DecValTok{3}\NormalTok{, }\AttributeTok{byrow =} \ConstantTok{TRUE}\NormalTok{)}
+
+\NormalTok{mnt\_classes }\OtherTok{\textless{}{-}} \FunctionTok{classify}\NormalTok{(mnt, reclassif)}
+\FunctionTok{plot}\NormalTok{(mnt\_classes, }\AttributeTok{type =} \StringTok{"classes"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-34-1.pdf}}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Opération
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Calcul
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Valeurs / unité
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Interprétation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Code
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{slope} & Pente : inclinaison du terrain & Degrés (0--90) ou
+radians & 0 = plat, valeurs fortes = terrain raide &
+\texttt{terrain(mnt,\ "slope",\ unit\ =\ "degrees")} \\
+\texttt{aspect} & Exposition : direction vers laquelle la pente est
+orientée & Degrés (0--360), 0 = nord, sens horaire & 90 = est, 180 =
+sud, 270 = ouest &
+\texttt{terrain(mnt,\ "aspect",\ unit\ =\ "degrees")} \\
+\texttt{TPI} & Indice de position topographique : écart entre la cellule
+et la moyenne de ses 8 voisines & Mètres & \textgreater{} 0 = crête,
+sommet ; \textless{} 0 = vallon, creux ; ≈ 0 = plat ou pente régulière &
+\texttt{terrain(mnt,\ "TPI")} \\
+\texttt{TRI} & Indice de rugosité : écart moyen (en valeur absolue)
+entre la cellule et ses 8 voisines & Mètres & Valeurs fortes = terrain
+accidenté & \texttt{terrain(mnt,\ "TRI")} \\
+\texttt{roughness} & Rugosité : écart entre la valeur max et min dans la
+fenêtre 3 × 3 & Mètres & Valeurs fortes = relief irrégulier &
+\texttt{terrain(mnt,\ "roughness")} \\
+\texttt{flowdir} & Direction d'écoulement de l'eau vers la voisine la
+plus basse & Code : 1 = E, 2 = SE, 4 = S, 8 = SO, 16 = O, 32 = NO, 64 =
+N, 128 = NE & Base pour l'hydrologie (bassins versants, réseaux) &
+\texttt{terrain(mnt,\ "flowdir")} \\
+\end{longtable}
+}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# opérations focales : la cellule et ses voisins }
+\NormalTok{fenetre }\OtherTok{\textless{}{-}} \FunctionTok{matrix}\NormalTok{(}\DecValTok{1}\NormalTok{, }\AttributeTok{nrow =} \DecValTok{15}\NormalTok{, }\AttributeTok{ncol =} \DecValTok{15}\NormalTok{)}
+\NormalTok{mnt\_lisse }\OtherTok{\textless{}{-}} \FunctionTok{focal}\NormalTok{(mnt, }\AttributeTok{w =}\NormalTok{ fenetre, }\AttributeTok{fun =}\NormalTok{ mean, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+
+\NormalTok{zoom }\OtherTok{\textless{}{-}} \FunctionTok{ext}\NormalTok{(}\DecValTok{2730000}\NormalTok{, }\DecValTok{2731000}\NormalTok{, }\DecValTok{1180000}\NormalTok{, }\DecValTok{1181000}\NormalTok{)   }\CommentTok{\# carré de 1 km}
+
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+\FunctionTok{plot}\NormalTok{(}\FunctionTok{crop}\NormalTok{(mnt, zoom), }\AttributeTok{main =} \StringTok{"Original"}\NormalTok{)}
+\FunctionTok{plot}\NormalTok{(}\FunctionTok{crop}\NormalTok{(mnt\_lisse, zoom), }\AttributeTok{main =} \StringTok{"Lissé"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-35-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{mnt\_25 }\OtherTok{\textless{}{-}} \FunctionTok{aggregate}\NormalTok{(mnt, }\AttributeTok{fact =} \DecValTok{12}\NormalTok{)    }\CommentTok{\# cellules d\textquotesingle{}environ 25 m}
+\NormalTok{indices\_25 }\OtherTok{\textless{}{-}} \FunctionTok{terrain}\NormalTok{(mnt\_25, }\FunctionTok{c}\NormalTok{(}\StringTok{"slope"}\NormalTok{, }\StringTok{"aspect"}\NormalTok{, }\StringTok{"TPI"}\NormalTok{, }\StringTok{"TRI"}\NormalTok{, }\StringTok{"roughness"}\NormalTok{))}
+\FunctionTok{plot}\NormalTok{(indices\_25)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-36-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pente }\OtherTok{\textless{}{-}} \FunctionTok{terrain}\NormalTok{(mnt, }\AttributeTok{v =} \StringTok{"slope"}\NormalTok{, }\AttributeTok{neighbors =} \DecValTok{8}\NormalTok{, }\AttributeTok{unit =} \StringTok{"degrees"}\NormalTok{)}
+\FunctionTok{plot}\NormalTok{(pente)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-37-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# opérations globales : un résumé de tout le raster}
+
+\FunctionTok{global}\NormalTok{(mnt, }\FunctionTok{c}\NormalTok{(}\StringTok{"mean"}\NormalTok{, }\StringTok{"sd"}\NormalTok{), }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+                                           mean       sd
+swissalti3d_2023_2719-1174_2_2056_5728 1688.972 563.0348
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{freq}\NormalTok{(mnt\_classes)       }\CommentTok{\# nombre de cellules par classe}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+  layer value    count
+1     1     1 18431314
+2     1     2 72822823
+3     1     3 43745863
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{hist}\NormalTok{(mnt)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: [hist] a sample of 1% of the cells was used
+\end{verbatim}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-38-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{boxplot}\NormalTok{(mnt)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Warning: [boxplot] taking a sample of 1e+05 cells
+\end{verbatim}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-38-2.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# opérations zonales = moyenne d\textquotesingle{}altitude d\textquotesingle{}une ville}
+
+\NormalTok{ville }\OtherTok{\textless{}{-}} \FunctionTok{vect}\NormalTok{(}\StringTok{"C:/Users/lenovo/Desktop/class1/zone\_etude.shp"}\NormalTok{)}
+
+\NormalTok{ville }\OtherTok{\textless{}{-}} \FunctionTok{project}\NormalTok{(ville,}\FunctionTok{crs}\NormalTok{(mnt))}
+
+\NormalTok{alt\_ville }\OtherTok{\textless{}{-}} \FunctionTok{extract}\NormalTok{(mnt, ville, }\AttributeTok{fun =}\NormalTok{ mean, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+
+
+\FunctionTok{head}\NormalTok{(alt\_ville)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+  ID swissalti3d_2023_2719-1174_2_2056_5728
+1  1                               1097.499
+\end{verbatim}
+
+\subsection{Conversions entre rasters et
+vecteurs}\label{conversions-entre-rasters-et-vecteurs}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# rasterisation}
+\NormalTok{canton }\OtherTok{\textless{}{-}} \FunctionTok{vect}\NormalTok{(}\StringTok{"C:/Users/lenovo/Desktop/SDV/input/CAD\_LIMITES\_POLY.shp"}\NormalTok{)}
+\NormalTok{commune }\OtherTok{\textless{}{-}} \FunctionTok{vect}\NormalTok{(}\StringTok{"C:/Users/lenovo/Desktop/SDV/input/CAD\_COMMUNE.shp"}\NormalTok{)}
+
+\CommentTok{\# on crée une grille avec une résolution de 10 mètres}
+\NormalTok{grille }\OtherTok{\textless{}{-}} \FunctionTok{rast}\NormalTok{(canton, }\AttributeTok{res =} \DecValTok{10}\NormalTok{)}
+
+\CommentTok{\# on rasterise}
+\NormalTok{r\_canton }\OtherTok{\textless{}{-}} \FunctionTok{rasterize}\NormalTok{(canton, grille)}
+
+\CommentTok{\# on rasterise en précisant le champs attributaire, ici la liste des communes}
+\NormalTok{r\_communes }\OtherTok{\textless{}{-}} \FunctionTok{rasterize}\NormalTok{(commune, grille, }\AttributeTok{field =} \StringTok{"COMMUNE"}\NormalTok{)}
+
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{))}
+\FunctionTok{plot}\NormalTok{(r\_canton, }\AttributeTok{main =} \StringTok{"Canton"}\NormalTok{)}
+\FunctionTok{plot}\NormalTok{(r\_communes, }\AttributeTok{main =} \StringTok{"Communes"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-40-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# vectorisation avec la fonction as.polygons }
+\NormalTok{v\_canton }\OtherTok{\textless{}{-}} \FunctionTok{as.polygons}\NormalTok{(r\_canton)}
+\NormalTok{v\_communes }\OtherTok{\textless{}{-}} \FunctionTok{as.polygons}\NormalTok{(r\_communes)}
+
+\FunctionTok{plot}\NormalTok{(v\_communes)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-41-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# plus souvent, on nous est demandé de vectoriser un resultat raster, reprenons notre raster d\textquotesingle{}altitude classifier mnt\_classes}
+
+\NormalTok{v\_classes }\OtherTok{\textless{}{-}} \FunctionTok{as.polygons}\NormalTok{(mnt\_classes)}
+
+\FunctionTok{plot}\NormalTok{(v\_classes, }\StringTok{"swissalti3d\_2023\_2719{-}1174\_2\_2056\_5728"}\NormalTok{, }\AttributeTok{main =} \StringTok{"Zones\_altitudes"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{tp1_files/figure-pdf/unnamed-chunk-42-1.pdf}}
+
+\section{Cartographie sur R}\label{cartographie-sur-r}
+
+Il est tout à fait possible de réaliser de la cartographie sur R, plus
+soigné que part la fonction \texttt{plot()}qui reste plutôt
+exploratoire, ici nous verrons l'utilisation du package \texttt{tmap()}
+
+\bookmarksetup{startatroot}
+
+\chapter*{References}\label{references}
+\addcontentsline{toc}{chapter}{References}
+
+\markboth{References}{References}
+
+\protect\phantomsection\label{refs}
+
+
+
+
+\end{document}

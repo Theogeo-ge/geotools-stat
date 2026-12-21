@@ -1,0 +1,199 @@
+# Exercice Vecteur
+
+# Code source
+
+```r
+# code pour l'exercice 1 vecteur : se familiariser avec les données vectorielles sur R
+
+# le but de cet exercice est de réaliser une cartographie des milieux naturels des communes genevoises
+
+library(sf)
+library(dplyr)
+library(ggplot2)
+
+dossier <- "C:/Users/lenovo/Desktop/class1/book GTS/geotools-stat/data"
+
+poly <- st_read(file.path(dossier, "mn_exo.gpkg"), quiet = TRUE)
+pts <- st_read(file.path(dossier, "oiseaux.gpkg"), quiet = TRUE)
+zone <- st_read(file.path(dossier, "CAD_COMMUNE.shp"), quiet = TRUE)
+
+
+# 1. Décrire une donnée vectorielle 
+
+head(poly, n = 3) # présente les 3 premières entitées de la couche
+
+names(poly) # présente les noms des attributs (=colonne)
+
+dim(poly) # dimensions de l'objet, nombre de lignes et nombre de colonnes
+
+table(st_geometry_type(poly)) # tableau présentant les types de géométries 
+
+# 2. Correction du système de coordonnées 
+
+st_crs(poly)$epsg
+
+st_crs(zone)$epsg
+
+st_crs(poly) == st_crs(pts)
+
+st_crs(pts)$epsg
+
+st_crs(pts)$units_gdal
+
+st_crs(poly)$units_gdal
+
+# quelle est la différence entre nos deux valeurs EPSG ?
+# -> l'objet pts est en WGS84, est un sytème géographique pas une projection, il repère un point selon deux angles mesurés en degrés sur un ellipsoide de la terre entière, il convient donc en moyenne à toute la planete mais n'est pas mesurables à l'identique, la mesure n'est pas à plat 
+# -> à l'inverse le système suisse est une projection à plat en mètres
+pts <- st_transform(pts, st_crs(poly))
+st_crs(pts)$epsg
+
+# autre facon si on a pas une couche modèle
+
+pts <- st_transform(pts, 2056)
+
+
+# combien d'observations avons-nous ?
+
+nrow(pts)
+
+# quels sont les noms des attributs pour nos couches
+
+names(pts)
+names(poly)
+
+# les géométries sont elles valides ? 
+
+st_is_valid(poly)
+table(st_is_valid(poly))
+
+# bien mais comment le faire pour l'ensemble de nos couches ? 
+# -> on peut faire une mini boucle 
+
+
+for (x in list(poly,pts,zone)) {
+  print(all(st_is_valid(x)))
+}
+
+
+# 3. focus sur les milieux naturesl
+# 3.1 réaliser des mesures sur notre couche
+# -> quels sont les valeurs de l'attributs "groupe"
+
+names(poly)
+table(poly$groupe)
+prop.table(table(poly$groupe)) * 100
+
+# -> quelle est la surface de chaque polygon
+
+poly <- poly %>%
+  mutate(surface_m2 = as.numeric(st_area(geom)))
+
+poly %>%
+  st_drop_geometry() %>%
+  group_by(groupe) %>%
+  summarise(surface_km2 = sum(surface_m2) / 1e6)
+
+# quelle groupe de surface est la plus grande ?
+
+#3.2 manipuler les attributs, sélectionner que la forêt
+
+foret <- poly %>% filter(groupe == "Forêts")
+
+ggplot()+
+  geom_sf(data = foret, color = "green")
+
+# 3.3 manipuler les attributs, sélectionner une commune
+
+satigny <- zone %>% filter(COMMUNE == "Satigny")
+satigny_mn <- st_intersection(poly, st_geometry(satigny))
+
+table(st_geometry_type(satigny_mn))
+
+satigny_mn <- satigny_mn %>%
+  st_collection_extract("POLYGON") %>%
+  st_cast("MULTIPOLYGON")
+
+table(st_is_valid(satigny_mn))
+
+satigny_mn <- satigny_mn %>% 
+  mutate(surface_m2 = as.numeric(st_area(geom)))
+
+satigny_mn %>%
+  st_drop_geometry() %>%
+  group_by(groupe) %>%
+  summarise(surface_km2 = sum(surface_m2) / 1e6)
+
+sat_mn_agr <- satigny_mn %>%
+  group_by(groupe) %>%
+  summarise(surface_km2 = sum(surface_m2) / 1e6)
+
+table(st_geometry_type(sat_mn_agr))
+
+ggplot(st_drop_geometry(sat_mn_agr), 
+       aes(x = surface_km2, y = reorder(groupe, surface_km2))) +
+  geom_col(fill = "#2E7D32", width = 0.6) +
+  labs(x = "Surface (km²)", y = NULL) +
+  theme_minimal(base_size = 13)
+
+
+# a vous de prendre une commune et déterminer les surfaces des milieux naturels pour cette commune 
+
+
+ggplot() +
+  geom_sf(data = sat_mn_agr, aes(fill = groupe), color = NA)
+
+
+# sur l'ensemble du canton créer un nouvel attribut "type" avec pour champs : "naturel" et "artificiel"
+canton <- st_union(zone) %>% st_as_sf()
+
+
+cant_mn <- poly %>% 
+  st_filter(canton, .predicate = st_within)
+
+naturels <- c("Arbres et boisements hors forêt", "Eaux", "Forêts",
+              "Milieux humides", "Milieux pionniers et sols nus",
+              "Prairies extensives")
+
+cant_mn <- cant_mn %>% 
+  mutate(type = if_else(groupe %in% naturels, "naturel","artificiel"))
+
+# quel part du canton est naturel et artificiel ? 
+
+tableau_surfaces <- cant_mn %>% 
+  st_drop_geometry() %>% 
+  group_by(type) %>% 
+  summarise(surface_km2 = sum(surface_m2) / 1e6) %>% 
+  mutate(pourcentage = surface_km2 / sum(surface_km2) * 100)
+
+tableau_surfaces
+
+# cartographie on reprend notre objet spatial
+
+tm_basemap("OpenStreetMap") +
+tm_shape(cant_mn) +
+  tm_polygons(fill = "type",
+              fill.scale = tm_scale_categorical(values = c(naturel = "forestgreen",
+                                                           artificiel = "orange")),
+              fill_alpha = 0.6,
+              col = NULL)
+
+# quelle commune a le plus de forëts ?
+
+cant_mn <- st_join(cant_mn, zone["COMMUNE"], largest = TRUE)
+
+tableau_commune <- cant_mn %>%
+  st_drop_geometry() %>% 
+  group_by(COMMUNE,groupe) %>%
+  summarise(surface_km2 = sum(surface_m2) / 1e6) %>% 
+  mutate(pourcentage = surface_km2 / sum(surface_km2) * 100)
+
+tableau_commune %>% 
+  filter(groupe == "Forêts") %>% 
+  arrange(desc(pourcentage))
+
+# le pourcentage représente la part de la commune couverte par la forêts
+
+# question : quelle commune a la plus grande surface absolue en foret (Satigny), quelle commune à le plus de couverture par la forêts (Versoix) 
+
+``` 

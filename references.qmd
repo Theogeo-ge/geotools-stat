@@ -1,0 +1,13 @@
+# Références {.unnumbered}
+
+#  {.unnumbered}
+
+Vous trouverz ici des références utiles :
+
+- Agafonkin, V. (2011). Leaflet, a JavaScript library for interactive maps. <https://leafletjs.com/>
+
+- Lovelace, R., Nowosad, J. et Muenchow, J. (2025). *Geocomputation with R*. CRC Press. <https://r.geocompx.org/>
+
+- Racine, E. B. (2016). The Visual Raster Cheat Sheet. <https://rpubs.com/etiennebr/visualraster>.
+
+- Giraud, T. et Pecout, H. (2025). Géomatique et cartographie avec R. https://doi.org/10.5281/zenodo.17987558

@@ -1,0 +1,82 @@
+---
+title: "Risque théorique avalanche Val Sumvtig"
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+```{r}
+#| column: screen-inset
+#| fig-height: 9
+
+
+library(terra)
+library(tmap)
+
+mnt_sumvitg <- rast("C:/Users/lenovo/Desktop/class1/geotools_stat/mnt_sumvitg.tif")
+
+# aggréger le raster à 10 mètres
+
+mnt10 <- aggregate(mnt_sumvitg, fact = 5)
+
+# 1. calcul de la pente, score en fonction du degrés de la pente 
+# Déclenchement d'avalanche surtout en 30° et 40°, en dessous la neige tient et au dessus de 60° elle ne s'accumule pas
+
+pente <- terrain(mnt10, "slope", unit = "degrees")
+score_pente <- classify(pente, matrix(c( 0, 30, 0,
+                                        30, 35, 2,
+                                        35, 45, 3,
+                                        45, 60, 1,
+                                        60, 90, 0), ncol = 3, byrow = TRUE))
+
+# 2. exposition de la pente, score selon cette exposition 
+# En hiver, les pentes nord reçoivent peu de soleil et le manteau neigeux reste instable plus longtemps 
+
+expo <- terrain(mnt10, "aspect", unit = "degrees")
+score_expo <- classify(expo, matrix(c(  0,  45, 3,    # N à NE
+                                       45, 135, 2,    # E
+                                      135, 225, 1,    # S
+                                      225, 315, 2,    # O
+                                      315, 360, 3),   # NO à N
+                                    ncol = 3, byrow = TRUE))
+
+# 3. altitude, sous 1800m les arbres retiennent la neige 
+
+score_alt <- classify(mnt10, matrix(c(   0, 1800, 0,
+                                      1800, 2200, 1,
+                                      2200,  Inf, 2), ncol = 3, byrow = TRUE))
+
+# combiner : si la pente n'est pas favorable, l'indice vaut 0 
+
+indice <- (score_pente > 0) * (score_pente + score_expo + score_alt)
+
+# classifier le risque 
+
+risque <- classify(indice, matrix(c(0, 0.5, NA,
+                                    0.5, 4, 1,
+                                    4, 6, 2,
+                                    6, 9, 3), ncol = 3, byrow = TRUE),
+                   include.lowest = TRUE)
+# cartographie
+
+tmap_mode("view")
+
+ombre <- shade(terrain(mnt10, "slope", unit = "radians"),
+               terrain(mnt10, "aspect", unit = "radians"))
+
+carte_avalanche <- tm_shape(ombre) +
+  tm_raster(col.scale = tm_scale_continuous(values = grey(0:100 / 100)),
+            col.legend = tm_legend_hide()) +
+tm_shape(risque) +
+  tm_raster(col.scale = tm_scale_categorical(values = c("gold", "orange", "red3"),
+                                             labels = c("Faible", "Moyen", "Élevé")),
+            col.legend = tm_legend(title = "Déclenchement potentiel"),
+            col_alpha = 0.7) +
+tm_title("Zones de déclenchement potentiel d'avalanche") +
+tm_scalebar(position = c("left", "bottom")) +
+tm_layout(frame = FALSE)
+
+carte_avalanche
+
+```

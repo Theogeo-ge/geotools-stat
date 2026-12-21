@@ -1,0 +1,534 @@
+---
+title: "exercice_vecteur2"
+---
+
+# Exercice sur des vecteurs
+
+## Préparation de l'environnement de travail
+
+```{r}
+#| message: false
+library(sf)
+library(dplyr)
+library(ggplot2)
+library(tmap)
+```
+
+```{r}
+
+dossier <- "C:/Users/lenovo/Desktop/class1/book GTS/geotools-stat/data"
+
+milieux <- st_read(file.path(dossier, "mn_exo.gpkg"), quiet = TRUE)
+obs <- st_read(file.path(dossier, "oiseaux.gpkg"), quiet = TRUE)
+communes <- st_read(file.path(dossier, "CAD_COMMUNE.shp"), quiet = TRUE)
+```
+
+## Préparer les données
+
+### Système de coordonnées
+
+```{r}
+st_crs(obs)$units_gdal
+st_crs(milieux)$units_gdal
+
+st_crs(obs)$epsg
+st_crs(milieux)$epsg
+```
+
+```{r}
+obs <- st_transform(obs, st_crs(milieux))   # ou st_transform(obs, 2056)
+
+st_crs(obs) == st_crs(milieux) # doit retourner TRUE
+```
+
+Localisation des observations
+
+```{r}
+
+ggplot() +
+  geom_sf(data = communes) +
+  geom_sf(data = obs, color = "red", size = 1)
+```
+
+### Rattacher chaque observation à un milieu et à une commune
+
+```{r}
+
+# d'abord on filtre les observations qui sont uniquement dans le canton 
+obs_canton <- obs %>% st_filter(communes)
+
+obs_canton <- obs_canton %>%
+  st_join(milieux["groupe"]) %>%
+  st_join(communes["COMMUNE"])
+```
+
+```{r}
+sum(is.na(obs$COMMUNE))
+```
+
+## Le palmarès des communes
+
+### Compter les observations et les espèces
+
+```{r}
+palmares_obs <- obs_canton %>%
+  st_drop_geometry() %>%
+  group_by(COMMUNE) %>%
+  summarise(n_obs     = n(),
+            n_especes = n_distinct(scientific_name))
+```
+
+### Surface des communes
+
+```{r}
+communes$surface_km2 <- as.numeric(st_area(communes)) / 1e6
+```
+
+::: {.callout-tip collapse="true"}
+## Réponse 3
+
+Ici, l'unité d'analyse est **la commune**. Céligny est en deux morceaux : en `POLYGON`, elle occuperait deux lignes, et ses observations, sa surface et ses espèces seraient réparties entre deux « communes ». **Une ligne = une unité d'analyse.**
+:::
+
+### Composition des milieux par commune
+
+```{r}
+
+#| message: false
+
+
+milieux_communes <- st_intersection(milieux, communes["COMMUNE"])
+
+# attention l'effet classique de st_intersection peut créer des géometries mélangées
+
+table(st_geometry_type(milieux_communes))
+
+milieux_communes <- st_intersection(milieux, communes["COMMUNE"]) %>%
+  st_collection_extract("POLYGON") %>%   # ne garde que les parties surfaciques
+  st_cast("MULTIPOLYGON") %>%
+  st_cast("POLYGON")
+
+milieux_communes$surface <- as.numeric(st_area(milieux_communes)) / 1e6
+
+table(milieux_communes$groupe)
+
+naturels <- c("Forêts", "Prairies extensives", "Milieux humides")
+
+compo <- milieux_communes %>%
+  st_drop_geometry() %>%
+  group_by(COMMUNE) %>%
+  summarise(part_naturel     = sum(surface[groupe %in% naturels]) / sum(surface),
+            part_impermeable = sum(surface[groupe == "Surfaces imperméables"]) / sum(surface))
+```
+
+::: callout-note
+`st_intersection()` affiche un avertissement : « attribute variables are assumed to be spatially constant ». Il signale que les attributs sont recopiés tels quels sur les morceaux découpés. Ici, ce n'est pas un problème, puisque `groupe` et `COMMUNE` restent vrais pour chaque morceau et qu'on recalcule la surface **après** le découpage.
+:::
+
+## 2.4 Assembler le palmarès
+
+```{r}
+rm(palmares)
+
+
+communes$surface_km2 <- as.numeric(st_area(communes)) / 1e6
+nrow(communes)                 # 48
+summary(communes$surface_km2)  # entre moins de 1 et une vingtaine de km²
+nrow(palmares_obs)   # 48 ou moins
+head(palmares_obs)   # colonnes : COMMUNE, n_obs, n_especes
+
+palmares <- communes %>%
+  select(COMMUNE, surface_km2) %>%
+  left_join(palmares_obs, by = "COMMUNE")
+
+nrow(palmares) 
+
+palmares <- palmares %>%
+  left_join(compo, by = "COMMUNE")
+
+nrow(palmares)   # toujours 48
+
+palmares <- palmares %>%
+  mutate(n_obs       = coalesce(n_obs, 0L),       # NA -> 0 pour les communes sans observation
+         n_especes   = coalesce(n_especes, 0L),
+         obs_km2     = n_obs / surface_km2,
+         especes_km2 = n_especes / surface_km2)
+
+nrow(palmares)   # 48
+names(palmares)
+
+palmares %>%
+  st_drop_geometry() %>%
+  arrange(desc(especes_km2)) %>%
+  head(10)
+
+
+
+```
+
+::: {.callout-tip collapse="true"}
+## Réponse 4
+
+La réponse dépend des données. On s'attend à voir en tête des communes **petites et urbaines** (Ville de Genève, Carouge…) : beaucoup d'observateurs sur une petite surface. C'est le point de départ de la section 3.
+:::
+
+# 3. Le piège : biodiversité ou effort d'observation ?
+
+```{r}
+ggplot(st_drop_geometry(palmares), aes(x = part_impermeable, y = obs_km2)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(x = "Part de surfaces imperméables", y = "Observations par km²")
+```
+
+```{r}
+cor.test(palmares$part_impermeable, palmares$obs_km2, method = "spearman")
+```
+
+::: {.callout-tip collapse="true"}
+## Réponse 5
+
+Si la corrélation est positive, les communes les plus urbaines ont **plus** d'observations par km². Cela ne veut pas dire qu'il y a plus d'oiseaux en ville : il y a surtout **plus d'observateurs**. Le palmarès mesure en grande partie l'**effort d'observation**, pas la biodiversité.
+
+On utilise ici une corrélation de Spearman (sur les rangs), car les densités d'observations sont très asymétriques.
+:::
+
+```{r}
+ggplot(st_drop_geometry(palmares), aes(x = n_obs, y = n_especes)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey50") +
+  geom_point() +
+  geom_text(aes(label = COMMUNE), size = 3, vjust = -0.7, check_overlap = TRUE) +
+  labs(x = "Nombre d'observations", y = "Nombre d'espèces")
+```
+
+::: {.callout-tip collapse="true"}
+## Réponse 6
+
+Le nombre d'espèces **augmente avec le nombre d'observations**, d'abord vite, puis de plus en plus lentement (courbe d'accumulation). Une commune avec 200 observations aura presque toujours plus d'espèces qu'une commune avec 10 observations, même si elle n'est pas plus riche.
+
+Pour comparer équitablement, il faut ramener tout le monde au **même nombre d'observations** : c'est le principe de la **raréfaction** (voir section 5).
+:::
+
+# 4. Le disponible et l'utilisé
+
+```{r}
+set.seed(123)
+
+canton <- st_union(communes)
+
+aleatoires <- st_sf(geometry = st_sample(canton, size = 1000)) %>%
+  st_join(milieux["groupe"])
+```
+
+## 4.1 Tableau de contingence
+
+```{r}
+groupes <- sort(unique(milieux$groupe))
+
+tab <- rbind(
+  Observations = table(factor(obs_canton$groupe, levels = groupes)),
+  Aleatoires   = table(factor(aleatoires$groupe, levels = groupes))
+)
+tab
+
+round(prop.table(tab, margin = 1) * 100, 1)
+```
+
+```{r}
+ggplot(as.data.frame(as.table(prop.table(tab, margin = 1))),
+       aes(x = Var2, y = Freq, fill = Var1)) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  labs(x = NULL, y = "Proportion", fill = NULL)
+```
+
+```{r}
+chisq.test(tab)
+```
+
+::: {.callout-tip collapse="true"}
+## Réponse 7
+
+Une p-value très faible indique que la répartition des milieux sous les observations est **différente** de celle du canton.
+
+L'avertissement « Chi-squared approximation may be incorrect » apparaît quand certains effectifs attendus sont trop petits (moins de 5), par exemple pour les « Eaux ». Solutions : regrouper les petites catégories, ou utiliser `chisq.test(tab, simulate.p.value = TRUE)`.
+:::
+
+## 4.2 Proportion de forêt et intervalle de confiance
+
+```{r}
+# Observations
+n_foret_obs <- sum(obs_canton$groupe == "Forêts", na.rm = TRUE)
+n_total_obs <- sum(!is.na(obs_canton$groupe))
+prop.test(n_foret_obs, n_total_obs)$conf.int
+
+# Points aléatoires
+n_foret_ale <- sum(aleatoires$groupe == "Forêts", na.rm = TRUE)
+n_total_ale <- sum(!is.na(aleatoires$groupe))
+prop.test(n_foret_ale, n_total_ale)$conf.int
+```
+
+```{r}
+milieux_communes %>%
+  st_drop_geometry() %>%
+  summarise(part_foret = sum(surface[groupe == "Forêts"]) / sum(surface))
+```
+
+::: {.callout-tip collapse="true"}
+## Réponse 8
+
+- L'intervalle des **points aléatoires** devrait contenir la vraie valeur (dans 95 % des tirages). C'est la définition même d'un intervalle de confiance à 95 %, **à condition que l'échantillon soit aléatoire**.
+- L'intervalle des **observations** peut être très loin de la vraie valeur : l'échantillon n'est pas aléatoire, et un intervalle de confiance ne corrige pas un biais.
+- On peut conclure que **les observations** ne sont pas réparties comme les milieux du canton. On ne peut **pas** conclure que **les oiseaux** préfèrent ou évitent la forêt : l'écart mélange les préférences des oiseaux et celles des observateurs (accès, chemins, proximité des habitations), et les oiseaux de forêt sont plus difficiles à photographier.
+:::
+
+# 5. Focus sur les milieux humides
+
+```{r}
+zone_humide <- milieux %>%
+  filter(groupe == "Milieux humides") %>%
+  st_buffer(dist = 100) %>%
+  st_union()
+
+obs_canton$pres_humide <- lengths(st_intersects(obs_canton, zone_humide)) > 0
+
+table(obs_canton$pres_humide)
+```
+
+```{r}
+obs_canton %>%
+  st_drop_geometry() %>%
+  group_by(pres_humide) %>%
+  summarise(n_obs     = n(),
+            n_especes = n_distinct(scientific_name))
+```
+
+```{r}
+surf_humide <- st_area(st_intersection(zone_humide, canton))
+surf_canton <- st_area(canton)
+
+as.numeric(surf_humide / surf_canton)   # part du canton couverte par la zone tampon
+```
+
+::: {.callout-tip collapse="true"}
+## Réponse 9
+
+Non : la zone tampon ne couvre qu'une petite partie du canton, et elle contient beaucoup moins d'observations. Comparer directement les nombres d'espèces n'a pas de sens (voir réponse 6).
+
+Pour comparer équitablement, on tire au hasard **le même nombre d'observations** dans chaque groupe et on compte les espèces, en répétant l'opération plusieurs fois (raréfaction) :
+:::
+
+```{r}
+n_min <- min(table(obs_canton$pres_humide))
+
+especes_humide <- obs_canton$scientific_name[obs_canton$pres_humide]
+especes_reste  <- obs_canton$scientific_name[!obs_canton$pres_humide]
+
+rare_humide <- replicate(200, n_distinct(sample(especes_humide, n_min)))
+rare_reste  <- replicate(200, n_distinct(sample(especes_reste, n_min)))
+
+mean(rare_humide)
+mean(rare_reste)
+```
+
+# 6. La carte finale
+
+```{r}
+tm_shape(palmares) +
+  tm_polygons(fill = "especes_km2",
+              fill.legend = tm_legend(title = "Espèces par km²")) +
+  tm_shape(obs_canton) +
+  tm_dots(size = 0.1) +
+  tm_title("Richesse en oiseaux observée par commune")
+```
+
+::: {.callout-tip collapse="true"}
+## Réponse 10
+
+Cette carte montre **où les oiseaux ont été observés et signalés**, pas où ils vivent. Elle reflète autant la répartition des observateurs que celle des oiseaux.
+:::
+
+# Bonus : une espèce par groupe
+
+```{r}
+obs_canton %>%
+  st_drop_geometry() %>%
+  count(scientific_name, sort = TRUE) %>%
+  head(15)
+```
+
+```{r}
+espece <- "Netta rufina"   # héron cendré, à remplacer selon les données
+
+obs_canton %>%
+  st_drop_geometry() %>%
+  filter(scientific_name == espece) %>%
+  count(groupe) %>%
+  mutate(part = round(100 * n / sum(n), 1)) %>%
+  arrange(desc(part))
+```
+
+::: {.callout-tip collapse="true"}
+## Pistes pour la présentation
+
+- Une espèce **spécialiste** est observée surtout dans un ou deux milieux (le héron cendré près des eaux et des milieux humides).
+- Une espèce **généraliste** a un profil proche de celui des points aléatoires (la corneille, le merle).
+- Rappel de la section 4 : un profil d'observations mélange l'habitat de l'espèce et les habitudes des observateurs.
+:::
+
+## Introduction
+
+Le but de cet exercice est de vous familiariser avec la manipulation de données vectorielles dans R avec le package `sf`.
+
+Données utilisées :
+
+- `<mn_exo.gpkg>` : Carte des milieux naturels du Canton
+- `<oiseaux.gpkg>` : Observations d'oiseaux sur le Canton depuis l'application Inaturalist (package `rinat`)
+- `<commune.shp>` : Emprise des communes genevoises
+
+À la fin de l'exercice, vous saurez :
+
+- lire et décrire une couche vectorielle
+- vérifier et harmoniser les systèmes de coordonnées
+- nettoyer les géométries
+- faire des sélections attributaires et spatiales
+- calculer des surfaces, longueurs et distances
+- faire une jointure spatiale et une agrégation
+- produire une carte et exporter un résultat
+
+## Préparation
+
+Ouvrez un nouveau script R : `File>New File>R Script` ou `Ctrl+Maj+N` appelez le : `Exercice_vecteur_"vos initiales".R`
+
+```{r} #| message: false library(sf) library(dplyr) library(ggplot2) library(mapview) library(tmap)}
+```
+
+Les données se trouvent dans le dossier `data` du projet. Adapter le chemin pour récupérer les données dans votre machine.
+
+```{r} #| message: false #| warning: false  dossier <- "C:/Users/lenovo/Desktop/class1/book GTS/geotools-stat/data"  poly <- st_read(file.path(dossier, "mn_exo.gpkg"), quiet = TRUE) pts <- st_read(file.path(dossier, "oiseaux.gpkg"), quiet = TRUE) zone <- st_read(file.path(dossier, "CAD_COMMUNE.shp"), quiet = TRUE)}
+```
+
+Les données `.gpkg` sont une version moderne des `.shp` qui contiennent l'ensemble des dépendances en un seul fichier, de plus les noms des attributs n'ont pas de limites de caractères.
+
+La donnée `oiseau.gpkg` provient du package `rinat` qui permet de télécharger les observations du site iNaturalist (<https://www.inaturalist.org/>)
+
+A titre d'exemple voici la boucle utilisée pour récupérer les données de l'exercice, vous pouvez la garder si elle présente un atout pour vos futurs travaux.
+
+```{r} #| eval: false  install.packages("rinat") library(rinat)  bbox <- st_bbox(st_transform(cant, 4326)) # les limites cantonales  inat <- get_inat_obs(   taxon_name = "Aves",  #    quality    = "research",   # observations validées par la communauté   bounds     = c(bbox["ymin"], bbox["xmin"], bbox["ymax"], bbox["xmax"]),   year       = 2024,   maxresults = 1000 )  # les observations en objet `sf`   oiseaux <- inat %>%   select(id, scientific_name, common_name, observed_on, positional_accuracy,          longitude, latitude) %>%   st_as_sf(coords = c("longitude", "latitude"), crs = 4326)}
+```
+
+## Décrire une donnée vectorielle
+
+A l'aide des fonctions présentées dans le cours, déterminer :
+
+1.  Le nombres d'entités et d'attributs dans la couche `poly`
+2.  Le type de géométries contenues dans `poly`
+3.  Quelle colonne de `poly` contient la géométrie
+
+Mettez les résultats en commentaire `#`
+
+```{r} #| message: false  # correction de la partie Décrire une donnée vectorielle  #----------------------------------------------------------    head(poly, n = 3) # présente les 3 premières entitées de la couche  names(poly) # présente les noms des attributs (=colonne)  dim(poly) # dimensions de l'objet, nombre de lignes et nombre de colonnes  table(st_geometry_type(poly)) # tableau présentant les types de géométries}
+```
+
+## Système de coordonnées
+
+Déterminer à présent :
+
+1.  Le système de coordonnées pour `poly`
+2.  Le système de coordonnées pour `pts`
+3.  Quel est l'unité de mesure ?
+4.  Reprojeter si nécessaire avec le système suisse EPSG:2056
+
+```{r}  # correction de la partie Système de coordonnées #------------------------------------------------------------------- st_crs(poly)$epsg st_crs(pts)$epsg  st_crs(poly)$units_gdal st_crs(pts)$units_gdal  pts <- st_transform(pts, st_crs(poly))}
+```
+
+## Préparer les géométries
+
+```{r} table(st_is_valid(poly)) table(st_is_valid(commune))}
+```
+
+```{r} poly_clean <- st_make_valid(poly) table(st_is_valid(poly_clean))}
+```
+
+```{r}  # ici on travaille sur la donnée des communes   table(st_geometry_type(commune)) dim(commune)  commune_poly <- commune %>%    st_collection_extract("POLYGON") %>%    st_cast("POLYGON")  # on voit que commune_poluy, n = 49 en comparaison commune a n = 48  commune_poly %>%    st_drop_geometry() %>%    count(COMMUNE) %>%    filter(n > 1)   plot(st_geometry(filter(commune_poly, COMMUNE == "Céligny")))}
+```
+
+> **Question** : que fait `st_cast("POLYGON")` sur un `MULTIPOLYGON` ? Comparez le nombre de lignes avant et après.
+
+## Manipuler les attributs
+
+Un objet `sf` se manipule comme un `data.frame`. La fonction `filter` filtre les lignes d'une colonne. La fonction `select` garde une ou plusieurs colonnes. Notez que la colonne `geometry` est toujours attaché à un objet \`sf
+
+```{r} # select ()  table(poly$groupe)  foret <- poly %>%   filter(groupe == "Forêts")   foret_milieux_hum <- poly %>%    filter(groupe %in% c("Forêts","Milieux humides"))   # filter()  poly_simple <- poly %>%    select(groupe)}
+```
+
+Maintenant, gardez uniquement les entités qui vous intéressent et les colonnes utiles.
+
+## Mesures géométriques
+
+La fonction \`mutate
+
+```{r} poly <- poly %>%   mutate(surface_m2 = as.numeric(st_area(geometry)))}
+```
+
+> **À vous**
+>
+> - Quelle est la plus grande entité ? La plus petite ?
+> - Calculez le centroïde des polygones avec `st_centroid()`.
+> - (Si vous avez des lignes : calculez leur longueur avec `st_length()`.)
+
+# 6. Sélection spatiale ou découpage ?
+
+```{r} # Sélection : garde les entités entièrement dans la zone poly_filtre <- poly_clean %>%   st_filter(zone, .predicate = st_within)  # Découpage : coupe les entités sur la limite de la zone poly_coupe <- st_intersection(poly_clean, st_geometry(zone))}
+```
+
+```{r} nrow(poly_filtre) nrow(poly_coupe)}
+```
+
+> **Questions**
+>
+> - Pourquoi les deux résultats diffèrent-ils ?
+> - Testez `st_intersects` à la place de `st_within`. Que se passe-t-il ?
+
+# 7. Jointure spatiale
+
+On veut savoir dans quel polygone se trouve chaque point.
+
+```{r} pts_join <- st_join(pts, poly_coupe["<colonne>"]) head(pts_join)}
+```
+
+> **À vous** : combien de points tombent dans chaque catégorie ? (indice : `count()` après `st_drop_geometry()`)
+
+# 8. Agréger
+
+`group_by()` + `summarise()` fusionne les géométries d'une même catégorie.
+
+```{r} poly_agr <- poly_coupe %>%   group_by(<colonne>) %>%   summarise()}
+```
+
+> **Question** : comparez `nrow(poly_coupe)` et `nrow(poly_agr)`. Qu'est-il arrivé aux géométries ?
+
+# 9. Zone tampon
+
+```{r} # TODO : choisir une distance (dans l'unité du système de coordonnées) pts_buffer <- st_buffer(pts, dist = <distance>)}
+```
+
+> **À vous** : quels polygones sont touchés par la zone tampon ?
+
+# 10. Faire une carte
+
+```{r} ggplot() +   geom_sf(data = poly_coupe, aes(fill = <colonne>)) +   geom_sf(data = pts, size = 1) +   geom_sf(data = zone, fill = NA, linewidth = 0.8) +   theme_minimal()}
+```
+
+> **À vous** : ajoutez un titre et changez la palette de couleurs.
+
+# 11. Exporter
+
+```{r} st_write(poly_coupe, "output/<nom>.gpkg", delete_dsn = TRUE)}
+```
+
+> **Question** : pourquoi préférer le GeoPackage au shapefile ?
+
+# Synthèse
+
+> **Exercice final** : \<consigne de synthèse, ex. tableau des surfaces par catégorie dans la zone, avec le nombre de points par catégorie, et une carte\>

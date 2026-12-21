@@ -1,0 +1,720 @@
+# Introduction à la géomatique sur R
+
+Le but de ce TP est de vous familiariser avec l'utilisation de R en géomatique. Ce TP introduit l'usage de différentes librairies R pour le traitement des données géo-spatiales.
+
+Nous verrons comment récupérer des données, les traiter et lancer différentes analyses.
+
+Nous travaillerons sur des données vectorielles avec le package sf et sur des données raster avec le package terra. Nous verrons qu'il est possible de moderniser la synthaxe R grâce aux outils du Tidyverse, notamment dplyr.
+
+Le TP est découpé en deux grande partie : la première sur la théorie, pour vous apprendre le fonctionnement des outils et une seconde avec divers exercices pour mettre en pratique ces même outils.
+
+L'objectif est de vous montrer des méthodes de travail simple et automatisable pour utiliser R et la programmation dans le travail de géomaticien.
+
+N'hésitez pas à poser vos questions lors du TP
+
+## Utilisation des données vectorielles
+
+### Le package Sf
+
+Le package sf pour *simple feature* est la norme pour l'utilisation des données vectorielles dans R. S'appuyant sur des solides bibliothèques spatiales : GDAL, PROJ et GEOS, il permet de facilement charger, visualiser et travailler sur des données vectorielles. Le package est pleinement compatible avec la syntaxe et la grammaire du tidyverse, permettant une écriture moderne et aisée du code.
+
+Depuis l'environnement R, le package s'installe ainsi :
+
+```{r}
+
+#install.packages("sf") # à faire une seule fois
+
+library(sf) # charger la librairie pour commencer le travail
+```
+
+### Le package Sitgr
+
+```{r}
+#install.packages("pak")
+#pak::pak("Theogeo-ge/sitgr")
+library(sitgr)
+
+```
+
+### Importer des données vectorielles
+
+Sf permet de charger des données vectorielles, comme objet data.frame, le tableau contient les géométries (geometry). Cette colonne est de la classe sfc (simple feature column) et chaque individu de la colonne est un sfg (simple feature geometry). La fonction `st_read()` permet de lire les données vectorielles.
+
+```{r}
+
+# on charge la couche arbre, avec la fonction st_read
+
+arbre <- st_read("C:/Users/lenovo/Desktop/class1/geotools_stat/arbre.gpkg")
+
+
+```
+
+La fonction `st_read()` donne des informations importantes sur le type de géométrie.
+
+Pour compléter les informations sur la géométrie on peut utiliser la fonction `st_geometry()`
+
+```{r}
+
+st_geometry(arbre)
+```
+
+### Explorer un vecteur
+
+Les objets `sf` sont des `data.frame` que l'on peut interroger avec la fonction `head()` et `summary()`
+
+La fonction `dim()` renvoie un vecteur avec le nombre de lignes et de colonnes
+
+```{r}
+head(arbre, n = 3)
+```
+
+```{r}
+summary(arbre)
+```
+
+```{r}
+dim(arbre)
+```
+
+### Valider la géométrie de l'objet
+
+Pour terminer l'import des données vectorielles, la fonction `st_is_valid()` permet de vérifier la validité de la couche géographique. En utilisant `table()`, on crée un tableau comptant les géométries valides ou non.
+
+```{r}
+
+table(st_is_valid(arbre)) # TRUE si valide FALSE si non-valide
+```
+
+Il est aussi possible de convertir les types de géométries. Apres une opération spatiale, les géométries peuvent çetre mélangées la fonction `st_collection_extract` permet de choisir le type de géométrie que l'on souhaite conserver. La fonction `st_cast` permet de découper selon le type voulue.
+
+```{r}
+#| eval: false
+
+st_collection_extract(x, "POLYGON")   # garde uniquement les parties polygonales
+
+x %>%
+  st_collection_extract("POLYGON") %>%   # 1. enlever les bouts de lignes et de points
+  st_cast("MULTIPOLYGON") %>%            # 2. harmoniser en un seul type
+  st_cast("POLYGON")                     # 3. une tache par ligne
+
+```
+
+### Consulter et modifier le système de coordonnée
+
+La fonction `st_crs()` permet d'afficher le système de coordonnées.
+
+```{r}
+st_crs(arbre)
+```
+
+La fonction `st_transform()` permet de changer le système de coordonnées, ici je crée un nouvel objet ayant le système de coordonnées métrique suisse EPSG 2056 (CH1903+ LV95)
+
+```{r}
+
+arbre_ch <- st_transform(arbre, 2056)  
+```
+
+On vérifie par la suite la transformation.
+
+```{r}
+
+st_crs(arbre_ch)
+```
+
+### Sélection et jointure attributaire
+
+Il est possible de sélectionner des attributs d'un objet Sf. Dans un premier temps, affichons les attributs de notre objet
+
+```{r}
+colnames(arbre)
+```
+
+Créeons un nouvel objet avec uniquement les noms des arbres.
+
+```{r}
+
+arbre_nom <- arbre_ch[,"NOM_COMPLET"]
+```
+
+Maintenant on sélectionne uniquement une espèce d'arbre
+
+```{r}
+acacia <- arbre_ch[arbre_ch$NOM_COMPLET == "Acacia",]
+
+# en dplyr 
+
+library(dplyr)
+
+acacia_tidy <- filter(arbre_ch, NOM_COMPLET == "Acacia")
+```
+
+Il est aussi possible de joindre des données issues d'un fichier tabulaire
+
+```{r}
+#| include: false
+etat <- data.frame(
+  ID_ARBRE = acacia$ID_ARBRE,
+  ETAT     = sample(c("BON", "MAUVAIS", "EXCELLENT"), 31, replace = TRUE)
+)
+write.csv2(etat, "C:/Users/lenovo/Desktop/class1/acacia_etat.csv", row.names = FALSE)
+```
+
+```{r}
+
+acacia_csv <- read.csv2("C:/Users/lenovo/Desktop/class1/acacia_etat.csv")
+```
+
+Regardons si des attributs sont partagés
+
+```{r}
+names(acacia)
+```
+
+```{r}
+names(acacia_csv)
+```
+
+L'attribut ID_ARBRE est donc partagé
+
+```{r}
+# jointure 
+acacia_joint <- merge(acacia, acacia_csv, by = "ID_ARBRE", all.x = TRUE)
+
+# vérification 
+
+head(acacia_joint, 5)
+```
+
+### Sélection et jointure spatiale
+
+La fonction `st_filter()` réalise des sélections spatiales, il est possible de choisir le critère de sélection avec l'argument `.predicate` on retrouve plusieurs critères, illustré dans la figure ci-dessous (r.geocompx.org/spatial-operations)
+
+![](images/clipboard-977125468.png)
+
+```{r}
+
+library(dplyr)
+
+# charger les communes 
+commune <- st_read("C:/Users/lenovo/Desktop/SDV/input/CAD_COMMUNE.shp")
+
+# sélectionner Satigny 
+satigny <- commune %>% filter(COMMUNE == "Satigny")
+
+# sélectionner les acacias dans Satigny
+
+acacia_satigny <- acacia %>% 
+  st_filter(satigny, .predicate = st_within)
+
+```
+
+Réalisons une carte interactive rapide pour voir les acacias situés dans la commune de Satigny. Nous reviendrons plus en détails dans la partie Visualisation et cartographie sur la création des cartes
+
+```{r}
+library(mapsf)
+
+mf_map(satigny, col = "wheat")
+mf_map(acacia_satigny, col = "tomato4", add = TRUE)
+```
+
+La fonction `st_join()` réalise une jointure spatiale, elle ajoute des informations basé sur la position géométrique de notre objet.
+
+```{r}
+
+acacia_commune <- acacia %>% 
+  st_join(commune)
+
+table(acacia_commune$COMMUNE)
+```
+
+### Géo-traitements
+
+Cette section présente divers géo-traitements réalisable avec le package Sf
+
+| Famille | Fonction | Action | Exemple |
+|------------------|------------------|------------------|------------------|
+| Créer des zones | `st_buffer()` | Crée une zone à une distance donnée autour d'un objet | Zone de 10 m autour des acacias |
+| Créer des zones | `st_centroid()` | Calcule le point central d'un polygone | Centre de chaque commune |
+| Créer des zones | `st_point_on_surface()` | Place un point garanti à l'intérieur du polygone | Étiquette d'une commune de forme irrégulière |
+| Combiner | `st_union()` | Fusionne plusieurs géométries en une seule | Contour du canton à partir des communes |
+| Combiner | `st_intersection()` | Découpe une couche par une autre | Partie des routes située dans Satigny |
+| Combiner | `st_difference()` | Retire une zone d'une autre | Commune sans les zones bâties |
+| Sélectionner | `st_filter()` | Garde les objets selon leur position | Acacias situés dans Satigny |
+| Relier | `st_join()` | Ajoute les attributs d'une autre couche selon la position | Nom de la commune de chaque arbre |
+| Agréger | `group_by()` + `summarise()` | Fusionne les géométries par groupe | Communes regroupées par district |
+| Mesurer | `st_area()` | Calcule la surface | Surface de chaque commune |
+| Mesurer | `st_length()` | Calcule la longueur | Longueur des routes |
+| Mesurer | `st_distance()` | Calcule la distance entre objets | Distance entre deux arbres |
+| Mesurer | `st_nearest_feature()` | Trouve l'objet le plus proche | Route la plus proche de chaque acacia |
+| Réparer | `st_transform()` | Change le système de coordonnées | Passer de WGS84 (4326) à MN95 (2056) |
+| Préparer | `st_make_valid()` | Répare les géométries invalides | Nettoyer une couche importée |
+| Préparer | `st_make_grid()` | Crée une grille régulière | Carrés de 500 m pour une carte de densité |
+
+Principaux géo-traitements
+
+### Visualisation et cartographie
+
+| Famille | Fonction | Action | Exemple |
+|------------------|------------------|------------------|------------------|
+| Aperçu rapide | `plot()` | Affiche rapidement une couche, sans mise en forme | Vérifier qu'une couche s'est bien importée |
+| Aperçu rapide | `plot(st_geometry())` | Affiche seulement les contours, sans les attributs | Voir la forme des communes |
+| Carte avec tmap | `tm_shape()` | Indique la couche à cartographier (toujours en premier) | `tm_shape(communes)` |
+| Carte avec tmap | `tm_polygons()` | Dessine des polygones, colorés ou non selon une variable | Communes colorées selon le nombre d'acacias |
+| Carte avec tmap | `tm_dots()` | Dessine des points | Position des acacias |
+| Carte avec tmap | `tm_symbols()` | Symboles proportionnels | Cercles selon le diamètre des troncs |
+| Habillage | `tm_title()`, `tm_scalebar()`, `tm_compass()` | Ajoute le titre, la barre d'échelle et la flèche du nord | Finaliser une carte pour un rapport |
+| Habillage | `tm_credits()` | Ajoute la source des données | « Source : SITG, 2026 » |
+| Carte avec ggplot2 | `geom_sf()` | Dessine une couche `sf` dans un graphique ggplot | Même carte, avec la grammaire ggplot |
+| Carte interactive | `tmap_mode("view")` | Passe toutes les cartes tmap en mode interactif | Même code, carte zoomable |
+| Carte interactive | `mapview()` | Ouvre directement une carte interactive avec fond de carte | Explorer les arbres en zoomant |
+| Export | `tmap_save()`, `ggsave()` | Enregistre la carte en image (PNG, PDF…) ou en page HTML | Carte à insérer dans un rapport |
+
+: Principales fonctions de visualisation et de cartographie
+
+## Utilisation des données raster
+
+Ce chapitre présente l'utilisation du package `terra()`, spécialisé dans les opérations sur raster.
+
+### Tableau des fonctions de base de `terra()`
+
+| Étape | Fonction | Action | Exemple |
+|:-----------------|:-----------------|:-----------------|:-----------------|
+| Ouvrir / sauver | `rast()` | Lire un raster (GeoTIFF…) | `mnt <- rast("data/mnt.tif")` |
+| Ouvrir / sauver | `vect()` | Lire un vecteur, ou convertir un objet `sf` | `commune <- vect("data/commune.gpkg")` |
+| Ouvrir / sauver | `writeRaster()` | Enregistrer un raster | `writeRaster(pente, "pente.tif")` |
+| Inspecter | `crs()` | Système de coordonnées | `crs(mnt, describe = TRUE)` |
+| Inspecter | `ext()` | Emprise (xmin, xmax, ymin, ymax) | `ext(mnt)` |
+| Inspecter | `res()` | Taille des cellules | `res(mnt)` |
+| Inspecter | `nlyr()`, `names()` | Nombre et noms des couches | `names(mnt)` |
+| Inspecter | `plot()` | Carte rapide | `plot(mnt); plot(commune, add = TRUE)` |
+| Inspecter | `global()` | Statistiques sur tout le raster. `mean`, `min`, `max`, `mean`, `sd`, `range`, `rms`, `isNA` | `global(r1, c("min", "max", "mean", "sd"), na.rm = TRUE)` Pour la moyenne |
+| Inspecter | `hist()` | Distribution des valeurs | `hist(mnt)` |
+| Préparer | `project()` | Reprojeter | `commune <- project(commune, "EPSG:2056")` |
+| Préparer | `crop()` | Découper sur l'emprise | `mnt_c <- crop(mnt, commune)` |
+| Préparer | `mask()` | Masquer hors du polygone | `mnt_m <- mask(mnt_c, commune)` |
+| Préparer | `aggregate()` | Réduire la résolution | `mnt_100 <- aggregate(mnt, fact = 4)` |
+| Préparer | `resample()` | Aligner sur la grille d'un autre raster | `r2 <- resample(r2, mnt)` |
+| Calculer | Algèbre `+ - * / >` | Calcul cellule par cellule | `haut <- mnt > 1000` |
+| Calculer | `classify()` | Reclasser en catégories | `classify(mnt, c(0, 500, 1000, 2000, 5000))` |
+| Calculer | `terrain()` | Pente, exposition… | `pente <- terrain(mnt, "slope")` |
+| Calculer | `shade()` | Ombrage (hillshade) | `shade(pente_rad, aspect_rad)` |
+| Raster ↔ vecteur | `extract()` | Valeurs du raster sous des points/polygones | `extract(mnt, points)` |
+| Raster ↔ vecteur | `zonal()` | Statistiques par zone | `zonal(mnt, zones, fun = "mean")` |
+| Raster ↔ vecteur | `rasterize()` | Vecteur → raster | `rasterize(commune, mnt)` |
+
+### Importer des données raster
+
+```{r}
+library(terra)
+permeabilite <- rast("C:/Users/lenovo/Desktop/class1/geotools_stat/SIPV_MN_PERMEABILITE.tif")
+
+plot(permeabilite, main = "Perméabilité du Canton de Genève")
+```
+
+### Afficher les détails et statistique du raster
+
+```{r}
+# système de coordonnées (describe = TRUE donne une version lisible)
+crs(permeabilite, describe = TRUE)
+```
+
+```{r}
+# emprise : xmin, xmax, ymin, ymax
+ext(permeabilite)
+```
+
+```{r}
+# taille d'une cellule (en unités du SCR, en mètres pour l'EPSG:2056)
+res(permeabilite)
+```
+
+```{r}
+# nombre de couches et leurs noms
+nlyr(permeabilite)
+names(permeabilite)
+```
+
+```{r}
+# statistiques sur l'ensemble du raster
+global(permeabilite, c("min", "max", "mean", "sd"), na.rm = TRUE)
+```
+
+```{r}
+# distribution des valeurs
+hist(permeabilite, main = "Distribution de la perméabilité", xlab = "Perméabilité")
+```
+
+### Préparer des données raster : clip
+
+```{r}
+
+# on charge les commmunes genevoises puis on récupère Satigny
+
+library(sf)
+library(terra)
+library(dplyr)
+commune <- st_read("C:/Users/lenovo/Desktop/class1/geotools_stat/CAD_COMMUNE.shp")
+
+satigny <- commune %>% filter(COMMUNE == "Satigny")
+
+# découper le raster à l'emprise du polygone
+
+# crop() : découpage selon le rectangle qui englobe la commune
+
+perm_crop <- crop(permeabilite,satigny)
+
+plot(perm_crop, main = "Après crop()")
+```
+
+```{r}
+
+# mask() : met a NA tout ce qui hors du polygone 
+
+perm_mask <- mask(perm_crop, satigny)
+
+plot(perm_mask, main ="Après mask()")
+```
+
+```{r}
+
+# il est possible de faire la découpe en une seule ligne
+
+meyrin <- commune %>% filter(COMMUNE == "Meyrin")
+
+perm_decoupe <- crop(permeabilite, meyrin, mask = TRUE)
+
+plot(perm_decoupe, main = "Clipper en une ligne")
+```
+
+### Aggrégation d'un raster
+
+```{r}
+# aggregate() : cellules 4 fois plus grosses(moyenne des valeurs regroupées)
+
+perm_agg <- aggregate(perm_decoupe, fact = 10, fun = "mean")
+
+plot(perm_agg, main = "Aggrégation du raster")
+
+res(perm_agg)
+```
+
+### Merge de tuiles depuis un CSV
+
+Les données altimétriques de Swisstopo sont disponibles dans le produit Swissalti3D, en sélectionnant une zone d'étude, le navigateur Swisstopo fournit un classeur avec l'ensemble des tuiles. Sur R il est possible d'aggréger ce fiche en une tuile unique.
+
+Ici nous récupérons les données pour une vallée des Grisons.
+
+```{r}
+#| eval: false
+
+# lire le classeur Swisstopo
+
+liens <- readLines("C:/Users/lenovo/Desktop/class1/geotools_stat/swisstopo.csv", warn = FALSE)
+head(liens) 
+length(liens)
+
+dir.create("mnt_tuile", showWarnings = FALSE)
+fichiers <- file.path("mnt_tuile", basename(liens))
+
+for (i in seq_along(liens)) {
+  download.file(liens[i], fichiers[i], mode = "wb", quiet = TRUE)
+}
+
+# assembler les tuiles en un seul MNT
+mnt <- merge(sprc(fichiers))
+
+# exporter le raster MNT
+writeRaster(mnt, "C:/Users/lenovo/Desktop/class1/geotools_stat/mnt.tif")
+```
+
+```{r}
+
+
+mnt <- rast("C:/Users/lenovo/Desktop/class1/geotools_stat/mnt.tif")
+
+plot(mnt)
+```
+
+### Algèbre spatiale : local, focal, global et zonal
+
+```{r}
+
+# opération local : cellule par cellule
+
+mnt_haut <- mnt
+mnt_haut[mnt_haut < 1000] <- NA # on garde ce qui dépasse 1000 mètres
+
+plot(mnt_haut)
+```
+
+```{r}
+
+# calcul simple sur chaque cellule
+
+mnt_km <- mnt / 1000 # altitude en km
+
+mediane <- median(values(mnt), na.rm = TRUE)
+
+mnt_centre <- mnt - mediane # écart à la médiane
+
+# table de reclassification 
+
+reclassif <- matrix(c(   0,  1000, 1,
+                       1000, 2000, 2,
+                      2000, 4000, 3),
+                    ncol = 3, byrow = TRUE)
+
+mnt_classes <- classify(mnt, reclassif)
+plot(mnt_classes, type = "classes")
+```
+
+| Opération | Calcul | Valeurs / unité | Interprétation | Code |
+|:--------------|:--------------|:--------------|:--------------|:--------------|
+| `slope` | Pente : inclinaison du terrain | Degrés (0–90) ou radians | 0 = plat, valeurs fortes = terrain raide | `terrain(mnt, "slope", unit = "degrees")` |
+| `aspect` | Exposition : direction vers laquelle la pente est orientée | Degrés (0–360), 0 = nord, sens horaire | 90 = est, 180 = sud, 270 = ouest | `terrain(mnt, "aspect", unit = "degrees")` |
+| `TPI` | Indice de position topographique : écart entre la cellule et la moyenne de ses 8 voisines | Mètres | \> 0 = crête, sommet ; \< 0 = vallon, creux ; ≈ 0 = plat ou pente régulière | `terrain(mnt, "TPI")` |
+| `TRI` | Indice de rugosité : écart moyen (en valeur absolue) entre la cellule et ses 8 voisines | Mètres | Valeurs fortes = terrain accidenté | `terrain(mnt, "TRI")` |
+| `roughness` | Rugosité : écart entre la valeur max et min dans la fenêtre 3 × 3 | Mètres | Valeurs fortes = relief irrégulier | `terrain(mnt, "roughness")` |
+| `flowdir` | Direction d'écoulement de l'eau vers la voisine la plus basse | Code : 1 = E, 2 = SE, 4 = S, 8 = SO, 16 = O, 32 = NO, 64 = N, 128 = NE | Base pour l'hydrologie (bassins versants, réseaux) | `terrain(mnt, "flowdir")` |
+
+```{r}
+# opérations focales : la cellule et ses voisins 
+fenetre <- matrix(1, nrow = 15, ncol = 15)
+mnt_lisse <- focal(mnt, w = fenetre, fun = mean, na.rm = TRUE)
+
+zoom <- ext(2730000, 2731000, 1180000, 1181000)   # carré de 1 km
+
+par(mfrow = c(1, 2))
+plot(crop(mnt, zoom), main = "Original")
+plot(crop(mnt_lisse, zoom), main = "Lissé")
+```
+
+```{r}
+mnt_25 <- aggregate(mnt, fact = 12)    # cellules d'environ 25 m
+indices_25 <- terrain(mnt_25, c("slope", "aspect", "TPI", "TRI", "roughness"))
+plot(indices_25)
+```
+
+```{r}
+pente <- terrain(mnt, v = "slope", neighbors = 8, unit = "degrees")
+plot(pente)
+```
+
+```{r}
+# opérations globales : un résumé de tout le raster
+
+global(mnt, c("mean", "sd"), na.rm = TRUE)
+freq(mnt_classes)       # nombre de cellules par classe
+hist(mnt)
+boxplot(mnt)
+```
+
+```{r}
+
+# opérations zonales = moyenne d'altitude d'une ville
+
+ville <- vect("C:/Users/lenovo/Desktop/class1/zone_etude.shp")
+
+ville <- project(ville,crs(mnt))
+
+alt_ville <- extract(mnt, ville, fun = mean, na.rm = TRUE)
+
+
+head(alt_ville)
+
+```
+
+### Conversions entre rasters et vecteurs
+
+```{r}
+# rasterisation
+canton <- vect("C:/Users/lenovo/Desktop/SDV/input/CAD_LIMITES_POLY.shp")
+commune <- vect("C:/Users/lenovo/Desktop/SDV/input/CAD_COMMUNE.shp")
+
+# on crée une grille avec une résolution de 10 mètres
+grille <- rast(canton, res = 10)
+
+# on rasterise
+r_canton <- rasterize(canton, grille)
+
+# on rasterise en précisant le champs attributaire, ici la liste des communes
+r_communes <- rasterize(commune, grille, field = "COMMUNE")
+
+par(mfrow = c(1, 2))
+plot(r_canton, main = "Canton")
+plot(r_communes, main = "Communes")
+
+```
+
+```{r}
+
+# vectorisation avec la fonction as.polygons 
+v_canton <- as.polygons(r_canton)
+v_communes <- as.polygons(r_communes)
+
+plot(v_communes)
+```
+
+```{r}
+
+# plus souvent, on nous est demandé de vectoriser un resultat raster, reprenons notre raster d'altitude classifier mnt_classes
+
+v_classes <- as.polygons(mnt_classes)
+
+plot(v_classes, "swissalti3d_2023_2719-1174_2_2056_5728", main = "Zones_altitudes")
+```
+
+## Cartographie sur R
+
+Le package `tmap()` permet de faire des cartes thématiques en empilant des couches, un peu comme `ggplot2()`, mais pensé pour les données spatiales. Il accepte directement les objets `sf` et `terra`.
+
+### Fonctionnement de `tmap`
+
+| Etape | Fonction | Rôle |
+|------------------------|------------------------|------------------------|
+| Les données | `tm_shape()` | Quelle couche afficher ? |
+| Le style | `tm_polygons(),tm_raster(), tm_borders(), tm_text()` | Comment la dessiner ? |
+| L'habillage | `tm_title(), tm_compass(), tm_scalebar(), tm_credits()` | Titre, nord, échelle, source |
+
+Les couches s'ajoutent les unes après les autres avec `+`. La première couche définit l'emprise et la projection de la carte.
+
+```{r}
+library(tmap)
+packageVersion("tmap")   # doit être >= 4.0
+```
+
+```{r}
+tm_shape(commune) +
+  tm_polygons()
+```
+
+```{r}
+tm_shape(commune) +
+  tm_polygons() +
+tm_shape(canton) +
+  tm_borders(lwd = 3)
+```
+
+### Colorer selon un attribut
+
+On commence par calculer la perméabilité moyenne de chaque commune avec `extract()` :
+
+```{r}
+commune$perm_moy <- extract(permeabilite, commune, fun = mean, na.rm = TRUE)[, 2]
+```
+
+Dans `tmap 4`, la couleur de remplissage se règle avec l'argument `fill`
+
+```{r}
+tm_shape(commune) +
+  tm_polygons(fill = "perm_moy")
+```
+
+Pour contrôler les classes, la palette et la légende, on utilise trois argulents qui fonctionnent toujours ensemble :
+
+- `fill` : quelle variable ?
+
+- `fill.scale` : comment la découper en couleurs ?
+
+- `fill.legend` : comment présenter la légende ?
+
+```{r}
+tm_shape(commune) +
+  tm_polygons(
+    fill = "perm_moy",
+    fill.scale = tm_scale_intervals(n = 5, style = "quantile", values = "viridis"),
+    fill.legend = tm_legend(title = "Perméabilité moyenne (%)")
+  )
+```
+
+### Echelles principales
+
+`tm_scale_intervals()` : découpage en classes (quantiles, intervalles égaux, Jenks…)
+
+`tm_scale_continuous()` : dégradé continu -
+
+`tm_scale_categorical()` : une couleur par catégorie (variable qualitative)
+
+### Focus sur l'affichage d'un raster
+
+On reprend ici notre MNT des Grisons
+
+```{r}
+tm_shape(mnt) +
+  tm_raster(
+    col.scale = tm_scale_continuous(values = terrain.colors(10)),
+    col.legend = tm_legend(title = "Altitude (m)")
+  )
+```
+
+### Combiner raster et vecteur
+
+```{r}
+# dans un premier temps on découpe le raster a l'empreinte du canton
+perm_canton <- crop(permeabilite,canton, mask = TRUE)
+
+# puis on cartographie
+tm_shape(perm_canton) +
+  tm_raster(
+    col.scale = tm_scale_continuous(values = "brewer.yl_gn_bu"),
+    col.legend = tm_legend(title = "Perméabilité", position = tm_pos_out("right", "center"))
+  ) +
+tm_shape(commune) +
+  tm_borders(col = "white", lwd = 0.4) +
+tm_shape(canton) +
+  tm_borders(col = "red", lwd = 1.5) +
+tm_title("Perméabilité des sols du canton de Genève") +
+tm_scalebar(position = c("right", "bottom")) +
+tm_layout(frame = FALSE)
+```
+
+L'ordre des couches compte : la dernière ajoutée est dessinée au-dessus des autres.
+
+### Habiller la carte
+
+Une carte complète a un titre, une flèche du nord, une échelle et une source. On la stocke dans un objet pour pouvoir la réutiliser et l'enregistrer :
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+carte <- tm_shape(perm_canton) +
+  tm_raster(
+    col.scale = tm_scale_continuous(values = "brewer.yl_gn_bu"),
+    col.legend = tm_legend(title = "Perméabilité", position = tm_pos_out("right", "center"))
+  ) +
+tm_shape(canton) +
+  tm_borders(col = "red", lwd = 1.5) +
+tm_title("Perméabilité des sols du canton de Genève") +
+tm_scalebar(position = tm_pos_out("right", "bottom")) + 
+tm_credits("Source : SITG", position = tm_pos_out("right","bottom")) +
+tm_layout(frame = FALSE)
+
+carte
+```
+
+### Carte interactive
+
+```{r}
+
+tmap_mode("view")
+
+carte
+```
+
+### Enregistrer la carte
+
+```{r}
+#| eval: false
+tmap_save(carte, "carte_relief.png", width = 2000, height = 1500, dpi = 300)
+tmap_save(carte, "carte_relief.html")   # version interactive
+```
+
+## R comme un logiciel SIG
+
+
+
+
+
+
+
+

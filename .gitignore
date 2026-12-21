@@ -1,0 +1,10 @@
+﻿# fichiers a ignorer
+/.quarto/
+/_book/
+data/
+*_files/
+.Rproj.user/
+.Rhistory
+.RData
+~$*
+*.pptx
