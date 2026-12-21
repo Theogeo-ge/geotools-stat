@@ -1,4 +1,4 @@
-﻿# fichiers a ignorer
+# fichiers a ignorer
 /.quarto/
 /_book/
 data/
@@ -8,3 +8,5 @@ data/
 .RData
 ~$*
 *.pptx
+
+**/*.quarto_ipynb

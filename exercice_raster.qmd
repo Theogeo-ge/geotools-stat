@@ -73,7 +73,8 @@ plot(r1)
 
 ```{r}
 #| output: false
-
+library(terra)
+library(tmap)
 
 # correction de la partie Préparer un raster ----------------------------------------------------------------
 
@@ -149,6 +150,7 @@ Pour calculer notre indice, nous utilisons la fonction `terrain()` et ses argume
 ```{r}
 #| message: false
 library(terra)
+library(tmap)
 
 # aggréger le raster à 10 mètres
 
