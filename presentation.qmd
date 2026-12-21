@@ -1,5 +1,8 @@
-﻿# Sildes
+$texte = @"
+# Slides
 
 <iframe src="slides/presentation.pdf" width="100%" height="700px"></iframe>
 
 [Télécharger la présentation (PDF)](slides/presentation.pdf)
+"@
+[System.IO.File]::WriteAllText("$PWD\presentation.qmd", $texte, (New-Object System.Text.UTF8Encoding $false))
