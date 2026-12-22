@@ -400,13 +400,11 @@ Données utilisées :
 
 Ouvrez un nouveau script R : `File>New File>R Script` ou `Ctrl+Maj+N` appelez le : `Exercice_vecteur_"vos initiales".R`
 
-```{r} #| message: false library(sf) library(dplyr) library(ggplot2) library(mapview) library(tmap)}
-```
+`{r} #| message: false library(sf) library(dplyr) library(ggplot2) library(mapview) library(tmap)}`
 
 Les données se trouvent dans le dossier `data` du projet. Adapter le chemin pour récupérer les données dans votre machine.
 
-```{r} #| message: false #| warning: false  dossier <- "C:/Users/lenovo/Desktop/class1/book GTS/geotools-stat/data"  poly <- st_read(file.path(dossier, "mn_exo.gpkg"), quiet = TRUE) pts <- st_read(file.path(dossier, "oiseaux.gpkg"), quiet = TRUE) zone <- st_read(file.path(dossier, "CAD_COMMUNE.shp"), quiet = TRUE)}
-```
+`{r} #| message: false #| warning: false  dossier <- "C:/Users/lenovo/Desktop/class1/book GTS/geotools-stat/data"  poly <- st_read(file.path(dossier, "mn_exo.gpkg"), quiet = TRUE) pts <- st_read(file.path(dossier, "oiseaux.gpkg"), quiet = TRUE) zone <- st_read(file.path(dossier, "CAD_COMMUNE.shp"), quiet = TRUE)}`
 
 Les données `.gpkg` sont une version moderne des `.shp` qui contiennent l'ensemble des dépendances en un seul fichier, de plus les noms des attributs n'ont pas de limites de caractères.
 
@@ -414,8 +412,7 @@ La donnée `oiseau.gpkg` provient du package `rinat` qui permet de télécharger
 
 A titre d'exemple voici la boucle utilisée pour récupérer les données de l'exercice, vous pouvez la garder si elle présente un atout pour vos futurs travaux.
 
-```{r} #| eval: false  install.packages("rinat") library(rinat)  bbox <- st_bbox(st_transform(cant, 4326)) # les limites cantonales  inat <- get_inat_obs(   taxon_name = "Aves",  #    quality    = "research",   # observations validées par la communauté   bounds     = c(bbox["ymin"], bbox["xmin"], bbox["ymax"], bbox["xmax"]),   year       = 2024,   maxresults = 1000 )  # les observations en objet `sf`   oiseaux <- inat %>%   select(id, scientific_name, common_name, observed_on, positional_accuracy,          longitude, latitude) %>%   st_as_sf(coords = c("longitude", "latitude"), crs = 4326)}
-```
+`` {r} #| eval: false  install.packages("rinat") library(rinat)  bbox <- st_bbox(st_transform(cant, 4326)) # les limites cantonales  inat <- get_inat_obs(   taxon_name = "Aves",  #    quality    = "research",   # observations validées par la communauté   bounds     = c(bbox["ymin"], bbox["xmin"], bbox["ymax"], bbox["xmax"]),   year       = 2024,   maxresults = 1000 )  # les observations en objet `sf`   oiseaux <- inat %>%   select(id, scientific_name, common_name, observed_on, positional_accuracy,          longitude, latitude) %>%   st_as_sf(coords = c("longitude", "latitude"), crs = 4326)} ``
 
 ## Décrire une donnée vectorielle
 
@@ -427,8 +424,7 @@ A l'aide des fonctions présentées dans le cours, déterminer :
 
 Mettez les résultats en commentaire `#`
 
-```{r} #| message: false  # correction de la partie Décrire une donnée vectorielle  #----------------------------------------------------------    head(poly, n = 3) # présente les 3 premières entitées de la couche  names(poly) # présente les noms des attributs (=colonne)  dim(poly) # dimensions de l'objet, nombre de lignes et nombre de colonnes  table(st_geometry_type(poly)) # tableau présentant les types de géométries}
-```
+`{r} #| message: false  # correction de la partie Décrire une donnée vectorielle  #----------------------------------------------------------    head(poly, n = 3) # présente les 3 premières entitées de la couche  names(poly) # présente les noms des attributs (=colonne)  dim(poly) # dimensions de l'objet, nombre de lignes et nombre de colonnes  table(st_geometry_type(poly)) # tableau présentant les types de géométries}`
 
 ## Système de coordonnées
 
@@ -439,19 +435,15 @@ Déterminer à présent :
 3.  Quel est l'unité de mesure ?
 4.  Reprojeter si nécessaire avec le système suisse EPSG:2056
 
-```{r}  # correction de la partie Système de coordonnées #------------------------------------------------------------------- st_crs(poly)$epsg st_crs(pts)$epsg  st_crs(poly)$units_gdal st_crs(pts)$units_gdal  pts <- st_transform(pts, st_crs(poly))}
-```
+`{r}  # correction de la partie Système de coordonnées #------------------------------------------------------------------- st_crs(poly)$epsg st_crs(pts)$epsg  st_crs(poly)$units_gdal st_crs(pts)$units_gdal  pts <- st_transform(pts, st_crs(poly))}`
 
 ## Préparer les géométries
 
-```{r} table(st_is_valid(poly)) table(st_is_valid(commune))}
-```
+`{r} table(st_is_valid(poly)) table(st_is_valid(commune))}`
 
-```{r} poly_clean <- st_make_valid(poly) table(st_is_valid(poly_clean))}
-```
+`{r} poly_clean <- st_make_valid(poly) table(st_is_valid(poly_clean))}`
 
-```{r}  # ici on travaille sur la donnée des communes   table(st_geometry_type(commune)) dim(commune)  commune_poly <- commune %>%    st_collection_extract("POLYGON") %>%    st_cast("POLYGON")  # on voit que commune_poluy, n = 49 en comparaison commune a n = 48  commune_poly %>%    st_drop_geometry() %>%    count(COMMUNE) %>%    filter(n > 1)   plot(st_geometry(filter(commune_poly, COMMUNE == "Céligny")))}
-```
+`{r}  # ici on travaille sur la donnée des communes   table(st_geometry_type(commune)) dim(commune)  commune_poly <- commune %>%    st_collection_extract("POLYGON") %>%    st_cast("POLYGON")  # on voit que commune_poluy, n = 49 en comparaison commune a n = 48  commune_poly %>%    st_drop_geometry() %>%    count(COMMUNE) %>%    filter(n > 1)   plot(st_geometry(filter(commune_poly, COMMUNE == "Céligny")))}`
 
 > **Question** : que fait `st_cast("POLYGON")` sur un `MULTIPOLYGON` ? Comparez le nombre de lignes avant et après.
 
@@ -459,8 +451,7 @@ Déterminer à présent :
 
 Un objet `sf` se manipule comme un `data.frame`. La fonction `filter` filtre les lignes d'une colonne. La fonction `select` garde une ou plusieurs colonnes. Notez que la colonne `geometry` est toujours attaché à un objet \`sf
 
-```{r} # select ()  table(poly$groupe)  foret <- poly %>%   filter(groupe == "Forêts")   foret_milieux_hum <- poly %>%    filter(groupe %in% c("Forêts","Milieux humides"))   # filter()  poly_simple <- poly %>%    select(groupe)}
-```
+`{r} # select ()  table(poly$groupe)  foret <- poly %>%   filter(groupe == "Forêts")   foret_milieux_hum <- poly %>%    filter(groupe %in% c("Forêts","Milieux humides"))   # filter()  poly_simple <- poly %>%    select(groupe)}`
 
 Maintenant, gardez uniquement les entités qui vous intéressent et les colonnes utiles.
 
@@ -468,8 +459,7 @@ Maintenant, gardez uniquement les entités qui vous intéressent et les colonnes
 
 La fonction \`mutate
 
-```{r} poly <- poly %>%   mutate(surface_m2 = as.numeric(st_area(geometry)))}
-```
+`{r} poly <- poly %>%   mutate(surface_m2 = as.numeric(st_area(geometry)))}`
 
 > **À vous**
 >
@@ -479,11 +469,9 @@ La fonction \`mutate
 
 # 6. Sélection spatiale ou découpage ?
 
-```{r} # Sélection : garde les entités entièrement dans la zone poly_filtre <- poly_clean %>%   st_filter(zone, .predicate = st_within)  # Découpage : coupe les entités sur la limite de la zone poly_coupe <- st_intersection(poly_clean, st_geometry(zone))}
-```
+`{r} # Sélection : garde les entités entièrement dans la zone poly_filtre <- poly_clean %>%   st_filter(zone, .predicate = st_within)  # Découpage : coupe les entités sur la limite de la zone poly_coupe <- st_intersection(poly_clean, st_geometry(zone))}`
 
-```{r} nrow(poly_filtre) nrow(poly_coupe)}
-```
+`{r} nrow(poly_filtre) nrow(poly_coupe)}`
 
 > **Questions**
 >
@@ -494,8 +482,7 @@ La fonction \`mutate
 
 On veut savoir dans quel polygone se trouve chaque point.
 
-```{r} pts_join <- st_join(pts, poly_coupe["<colonne>"]) head(pts_join)}
-```
+`{r} pts_join <- st_join(pts, poly_coupe["<colonne>"]) head(pts_join)}`
 
 > **À vous** : combien de points tombent dans chaque catégorie ? (indice : `count()` après `st_drop_geometry()`)
 
@@ -503,29 +490,25 @@ On veut savoir dans quel polygone se trouve chaque point.
 
 `group_by()` + `summarise()` fusionne les géométries d'une même catégorie.
 
-```{r} poly_agr <- poly_coupe %>%   group_by(<colonne>) %>%   summarise()}
-```
+`{r} poly_agr <- poly_coupe %>%   group_by(<colonne>) %>%   summarise()}`
 
 > **Question** : comparez `nrow(poly_coupe)` et `nrow(poly_agr)`. Qu'est-il arrivé aux géométries ?
 
 # 9. Zone tampon
 
-```{r} # TODO : choisir une distance (dans l'unité du système de coordonnées) pts_buffer <- st_buffer(pts, dist = <distance>)}
-```
+`{r} # TODO : choisir une distance (dans l'unité du système de coordonnées) pts_buffer <- st_buffer(pts, dist = <distance>)}`
 
 > **À vous** : quels polygones sont touchés par la zone tampon ?
 
 # 10. Faire une carte
 
-```{r} ggplot() +   geom_sf(data = poly_coupe, aes(fill = <colonne>)) +   geom_sf(data = pts, size = 1) +   geom_sf(data = zone, fill = NA, linewidth = 0.8) +   theme_minimal()}
-```
+`{r} ggplot() +   geom_sf(data = poly_coupe, aes(fill = <colonne>)) +   geom_sf(data = pts, size = 1) +   geom_sf(data = zone, fill = NA, linewidth = 0.8) +   theme_minimal()}`
 
 > **À vous** : ajoutez un titre et changez la palette de couleurs.
 
 # 11. Exporter
 
-```{r} st_write(poly_coupe, "output/<nom>.gpkg", delete_dsn = TRUE)}
-```
+`{r} st_write(poly_coupe, "output/<nom>.gpkg", delete_dsn = TRUE)}`
 
 > **Question** : pourquoi préférer le GeoPackage au shapefile ?
 

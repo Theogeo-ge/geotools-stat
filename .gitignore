@@ -10,3 +10,4 @@ data/
 *.pptx
 
 **/*.quarto_ipynb
+.positai
